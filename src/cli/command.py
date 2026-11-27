@@ -132,63 +132,63 @@ class Commander:
             'select build target'
         ).add_mutually_exclusive_group()
         # group.add_argument(
-        #     '--std', dest='target', default='std',
+        #     '--std', dest='target', default='mini',
         #     action="store_const", const='std',
         #     help='genetate standard obfuscated scripts'
         # )
         group.add_argument(
-            '--rft', dest='target', default='std',
+            '--rft', dest='target', default='mini',
             action="store_const", const='rft',
             help='only refactor scripts'
         )
         group.add_argument(
-            '--mini', dest='target', default='std',
+            '--mini', dest='target', default='mini',
             action="store_const", const='mini',
             help='genetate high performance scripts'
         )
         group.add_argument(
-            '--mini-rft', dest='target', default='std',
+            '--mini-rft', dest='target', default='mini',
             action="store_const", const='mini-rft',
             help='generate scripts by combining --rft and --mini'
         )
         group.add_argument(
-            '--vmc', dest='target', default='std',
+            '--vmc', dest='target', default='mini',
             action="store_const", const='vmc',
             help='genetate scripts with vmc code'
         )
         group.add_argument(
-            '--vmc-rft', dest='target', default='std',
+            '--vmc-rft', dest='target', default='mini',
             action="store_const", const='vmc-rft',
             help='generate scripts by combining --rft and --vmc'
         )
         group.add_argument(
-            '--ecc', dest='target', default='std',
+            '--ecc', dest='target', default='mini',
             action="store_const", const='ecc',
             help='genetate scripts with embedded C code'
         )
         group.add_argument(
-            '--ecc-rft', dest='target', default='std',
+            '--ecc-rft', dest='target', default='mini',
             action="store_const", const='ecc-rft',
             help='generate scripts by combining --rft and --ecc'
         )
         group.add_argument(
-            '--ecc-nogil', dest='target', default='std',
+            '--ecc-nogil', dest='target', default='mini',
             action="store_const", const='ecc-nogil',
             help='genetate ECC scripts for free-threading Python'
         )
         group.add_argument(
-            '--ecc-rft-nogil', dest='target', default='std',
+            '--ecc-rft-nogil', dest='target', default='mini',
             action="store_const", const='ecc-rft-nogil',
             help=('generate scripts by combining --rft and --ecc'
                   ' for free-threading Python')
         )
         group.add_argument(
-            '--list', dest='target', default='std',
+            '--list', dest='target', default='mini',
             action="store_const", const='list',
             help='list project scripts, modules and packages'
         )
         group.add_argument(
-            '--types', dest='target', default='std',
+            '--types', dest='target', default='mini',
             action="store_const", const='types',
             help=argparse.SUPPRESS
         )
