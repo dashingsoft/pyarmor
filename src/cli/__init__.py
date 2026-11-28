@@ -1,6 +1,6 @@
 import logging
 
-__VERSION__ = '9.3.1'
+__VERSION__ = '9.3.2'
 
 logger = logging.getLogger('cli')
 
