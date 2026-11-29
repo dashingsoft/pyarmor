@@ -396,7 +396,7 @@ def main_parser(cmd=None):
     register Pyarmor
        reg       Register Pyarmor or update old Pyarmor license
 
-    obfuscate scripts with simple options (junior user)
+    obfuscate one script by simple way (junior user)
        obf       Obfuscated scripts (v9)
        pack      Like `obf`, but pack them to one bundle
 
@@ -440,14 +440,15 @@ def main_parser(cmd=None):
     )
     gen_parser(subparsers)
     reg_parser(subparsers)
+    cfg_parser(subparsers)
+    man_parser(subparsers)
 
     if cmd:
         cmd.env_parser(subparsers)
         cmd.init_parser(subparsers)
         cmd.build_parser(subparsers)
-
-    cfg_parser(subparsers)
-    man_parser(subparsers)
+        cmd.obf_parser(subparsers)
+        cmd.pack_parser(subparsers)
 
     return parser
 
