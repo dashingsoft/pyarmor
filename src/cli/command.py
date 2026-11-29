@@ -22,6 +22,7 @@
 import argparse
 import configparser
 import shlex
+import textwrap
 
 from os import makedirs, remove as rmfile
 from os.path import abspath, exists, join as joinpath, relpath
@@ -54,18 +55,18 @@ class Commander:
         parser.add_argument(
             '-m', '--module', metavar='FILE',
             dest='modules', action='append',
-            help='append extra module'
+            help='append extra modules'
         )
         parser.add_argument(
             '-p', '--package', metavar='PATH',
             dest='packages', action='append',
-            help='append extra package'
+            help='append extra packages'
         )
 
         parser.add_argument(
             '-x', '--exclude', metavar='PATTERN',
             dest='excludes', action='append',
-            help='exclude file or path'
+            help='exclude files or paths'
         )
 
         parser.add_argument(
@@ -84,7 +85,7 @@ class Commander:
             'env',
             aliases=['environ', 'e'],
             formatter_class=argparse.RawDescriptionHelpFormatter,
-            description='check and set Pyarmor environments',
+            description='check and set Pyarmor v9 build environments',
         )
 
         # parser.add_argument(
@@ -119,66 +120,86 @@ class Commander:
         parser.set_defaults(func=self.cmd_env)
 
     def build_parser(self, subparsers):
+        """
+        Except ECC script, all the other scripts could be executed
+        by both non-free and free threading Python.
+        """
         parser = subparsers.add_parser(
             'build',
             aliases=['b'],
             formatter_class=argparse.RawTextHelpFormatter,
+            description='Obfuscate all the scripts in the project',
+            epilog=textwrap.dedent(self.build_parser.__doc__)
+        )
+
+        parser.add_argument(
+            '-O', '--output', metavar='PATH',
+            help='output path, default is "dist"'
         )
 
         group = parser.add_argument_group(
-            'select build target'
+            'generate different Pyarmor v9 obfuscated scripts'
         ).add_mutually_exclusive_group()
-        # group.add_argument(
-        #     '--std', dest='target', default='mini',
-        #     action="store_const", const='std',
-        #     help='genetate standard obfuscated scripts'
-        # )
+
+        group.add_argument(
+            '--mini', dest='target', default='mini',
+            action="store_const", const='mini',
+            help='generate MINI scripts (high performance)'
+        )
+        group.add_argument(
+            '--vmc', dest='target', default='mini',
+            action="store_const", const='vmc',
+            help='generate VMC scripts'
+        )
+        group.add_argument(
+            '--ecc', dest='target', default='mini',
+            action="store_const", const='ecc',
+            help='generate ECC scripts (need C compiler)'
+        )
         group.add_argument(
             '--rft', dest='target', default='mini',
             action="store_const", const='rft',
             help='only refactor scripts'
         )
-        group.add_argument(
-            '--mini', dest='target', default='mini',
-            action="store_const", const='mini',
-            help='genetate high performance scripts'
-        )
+
         group.add_argument(
             '--mini-rft', dest='target', default='mini',
             action="store_const", const='mini-rft',
-            help='generate scripts by combining --rft and --mini'
-        )
-        group.add_argument(
-            '--vmc', dest='target', default='mini',
-            action="store_const", const='vmc',
-            help='genetate scripts with vmc code'
+            help='combine --rft and --mini'
         )
         group.add_argument(
             '--vmc-rft', dest='target', default='mini',
             action="store_const", const='vmc-rft',
-            help='generate scripts by combining --rft and --vmc'
-        )
-        group.add_argument(
-            '--ecc', dest='target', default='mini',
-            action="store_const", const='ecc',
-            help='genetate scripts with embedded C code'
+            help='combine --rft and --vmc'
         )
         group.add_argument(
             '--ecc-rft', dest='target', default='mini',
             action="store_const", const='ecc-rft',
-            help='generate scripts by combining --rft and --ecc'
+            help='combine --rft and --ecc'
         )
+
         group.add_argument(
             '--ecc-nogil', dest='target', default='mini',
             action="store_const", const='ecc-nogil',
-            help='genetate ECC scripts for free-threading Python'
+            help='generate ECC scripts for free threading'
         )
         group.add_argument(
             '--ecc-rft-nogil', dest='target', default='mini',
             action="store_const", const='ecc-rft-nogil',
-            help=('generate scripts by combining --rft and --ecc'
-                  ' for free-threading Python')
+            help='combining --rft and --ecc for free threading'
         )
+
+        group = parser.add_argument_group(
+            'pack final scripts to one bundle'
+        )
+        group.add_argument(
+            '--pack',
+            choices=('onefile', 'onedir', 'F', 'D', 'FC', 'DC')
+        )
+
+        group = parser.add_argument_group(
+            'other actions'
+        ).add_mutually_exclusive_group()
         group.add_argument(
             '--list', dest='target', default='mini',
             action="store_const", const='list',
@@ -191,39 +212,11 @@ class Commander:
         )
         group.add_argument(
             '--randname', type=int, metavar='{0,1}',
-            help='Build random name pool'
+            help='build random name pool'
         )
         group.add_argument(
             '--autofix', type=int, choices=(0, 1, 2, 3),
-            help='Generate refactor rules by autofix mode'
-        )
-
-        parser.add_argument(
-            '--pack', metavar='MODE',
-            choices=('onefile', 'onedir', 'F', 'D', 'FC', 'DC'),
-            help='Pack the obfuscated scripts to one bundle'
-        )
-
-        # sgroup = parser.add_argument_group(
-        #     title='these options only for --std target',
-        # )
-        # sgroup.add_argument(
-        #     '--restrict',
-        #     default=1, choices=(0, 1, 2),
-        #     help='set restrict mode (default: 1)'
-        # )
-        # sgroup.add_argument(
-        #     '--assert-import', action="store_true",
-        #     help='check imported module is obfuscated'
-        # )
-        # sgroup.add_argument(
-        #     '--assert-call', action="store_true",
-        #     help='check function is obfuscated before call'
-        # )
-
-        parser.add_argument(
-            '-O', '--output', metavar='PATH',
-            help='output path, default is "dist"'
+            help='autofix refactor errors'
         )
 
         # parser.add_argument(
@@ -232,6 +225,56 @@ class Commander:
         # )
 
         parser.set_defaults(func=self.cmd_build)
+
+    def obf_parser(self, subparsers):
+        parser = subparsers.add_parser(
+            'obf',
+            aliases=['o'],
+            formatter_class=argparse.RawTextHelpFormatter,
+        )
+
+        parser.add_argument(
+            '-S', '--level', type=int, default=5,
+            choices=range(1, 6),
+            help='security level, default: 5'
+        )
+        parser.add_argument(
+            '-O', '--output', metavar='PATH',
+            help='output path, default is "dist"'
+        )
+        parser.add_argument(
+            'inputs', metavar='PATH', nargs='+',
+            help='list scripts or packages to be obfuscated'
+        )
+
+        parser.set_defaults(func=self.cmd_obf)
+
+    def pack_parser(self, subparsers):
+        parser = subparsers.add_parser(
+            'pack',
+            formatter_class=argparse.RawTextHelpFormatter,
+        )
+
+        parser.add_argument(
+            '-S', '--level', type=int, default=5,
+            choices=range(1, 6),
+            help='security level, default: 5'
+        )
+        parser.add_argument(
+            '-D', '--onedir', action='store_true',
+            help='pack obfuscated scripts to one dir'
+        )
+        parser.add_argument(
+            '-O', '--output', metavar='PATH',
+            help='output path, default is "dist"'
+        )
+
+        parser.add_argument(
+            'script', metavar='SCRIPT', nargs=1,
+            help='list script to be packed'
+        )
+
+        parser.set_defaults(func=self.cmd_pack)
 
     def main_parser(self):
         parser = argparse.ArgumentParser(
@@ -540,6 +583,12 @@ class Commander:
 
         else:
             shell.cmdloop()
+
+    def cmd_obf(self, ctx, args):
+        print(ctx, args)
+
+    def cmd_pack(self, ctx, args):
+        print(ctx, args)
 
 
 def test_main(args, target='rft', log=False):
