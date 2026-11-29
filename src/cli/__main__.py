@@ -387,25 +387,25 @@ def cmd_man(ctx, args):
 
 
 cmd_epilog = """Refer to
-https://pyarmor.eke.org.cn/man/
+https://pyarmor.readthedocs.io/en/stable/reference/man.html
 """
 
 
 def main_parser(cmd=None):
     """
-    register pyarmor
-       reg       Register pyarmor or update old pyarmor license
+    register Pyarmor
+       reg       Register Pyarmor or update old Pyarmor license
 
     obfuscate scripts with simple options (junior user)
        obf       Obfuscated scripts (v9)
        pack      Like `obf`, but pack them to one bundle
 
-    generate latest pyarmor 9 obfuscated scripts
+    generate latest Pyarmor 9 obfuscated scripts
        init      Create a project to manage scripts and modules
        build     Obfuscate project scripts, modules and packages
        env       Get and set v9 build environments
 
-    generate pyarmor 8 obfuscated scripts
+    generate Pyarmor 8 obfuscated scripts
        gen       Obfuscate scripts (v8)
        cfg       Get and set v8 build environments
     """
@@ -435,7 +435,7 @@ def main_parser(cmd=None):
 
     subparsers = parser.add_subparsers(
         title='These are common Pyarmor commands used in various situations',
-        metavar='use `pyarmor <command> -h` to show subcommand usage',
+        metavar='show subcommand usage by `pyarmor <command> -h`',
         description=textwrap.dedent(main_parser.__doc__),
     )
     gen_parser(subparsers)
