@@ -40,7 +40,6 @@ class Commander:
             aliases=['i'],
             formatter_class=argparse.RawDescriptionHelpFormatter,
             description='init project in current path',
-            help='init project in current path'
         )
 
         parser.add_argument(
@@ -86,7 +85,6 @@ class Commander:
             aliases=['environ', 'e'],
             formatter_class=argparse.RawDescriptionHelpFormatter,
             description='check and set Pyarmor environments',
-            help='check and set Pyarmor environments'
         )
 
         # parser.add_argument(
@@ -125,7 +123,6 @@ class Commander:
             'build',
             aliases=['b'],
             formatter_class=argparse.RawTextHelpFormatter,
-            help='obfuscate all the scripts in the project'
         )
 
         group = parser.add_argument_group(
