@@ -113,7 +113,8 @@ setup(
     },
 
     install_requires=[
-        'pyarmor.cli.core~=8.2.1'
+        'pyarmor.cli.core~=8.2.1',
+        'pyarmor.mini~=4.0',
     ],
 
     entry_points={
