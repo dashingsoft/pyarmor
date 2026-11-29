@@ -107,7 +107,6 @@ The following features are cancelled because ECC/VMC mode are introduced:
 Status: developing
 
 - Full testcases
-- Refine RFT mode to improve performance for big scripts (same as MINI mode)
 - `pyarmor build` supports option `--pack` to pack project to one executable
 - RFT mode supports module name refactor
 
@@ -115,6 +114,7 @@ Status: developing
 
 Status: not start
 
+- Refine RFT mode to improve performance for big scripts (same as MINI mode)
 - Learning system to help users learning and using Pyarmor
 
-Pyarmor features will be stable in 2025
+Pyarmor features may be stable in 2027 (not sure)
