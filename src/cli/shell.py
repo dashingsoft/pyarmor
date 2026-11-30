@@ -468,6 +468,12 @@ class PyarmorShell(cmd.Cmd):
         else:
             self.printf('No found', name)
 
+    def completedefault(self, text, line, begidx, endidx):
+        """It seems only work since Python 3.13"""
+
+    def complete_cd(self, text, line, begidx, endidx):
+        """It seems only work since Python 3.13"""
+
 
 if __name__ == '__main__':
     from os.path import join as joinpath, abspath, expanduser
