@@ -290,3 +290,45 @@ class DarwinUniversalPlugin:
 
             # Clean old files
             [rmtree(os.path.join(rtpath, x)) for x in plats]
+
+
+class Plugin9:
+    """Plugin prototype for Pyarmor v9."""
+
+    @staticmethod
+    def mix_const(value):
+        """Filter string constant to be mixed.
+
+        Builder calls this plugin when handling ast.Constant
+
+        If this plugin return True, the builder will reform ast.Constant
+
+        Otherwise no touch it.
+
+        Args:
+            value (str): value of ast.Constant
+
+        Returns:
+            bool: True if this value need to be mixed
+        """
+        return (isinstance(value, str) and 4 < len(value) < 200
+                and value[:2] != '__')
+
+    @staticmethod
+    def post_script(path, code, **kwargs):
+        """Patch final code.
+
+        After obfuscated code is generated, pass it to this plugin
+
+        And write return value of this plugin to output file
+
+        It could be used to patch final code if necessary
+
+        Args:
+            path (str): full path of obfuscated script
+            code (str): obfuscated script code
+
+        Return:
+            str: patched code
+        """
+        return code
