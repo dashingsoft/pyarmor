@@ -31,6 +31,31 @@ class Item:
         self.many = many
 
 
+class OptionModel:
+
+    def __init__(self, name, cls=None, **kwargs):
+        self.name = name
+        self.cls = cls
+        self.kwargs = kwargs
+
+    def factory(self, parent):
+        Cls = globals().get(self.cls, Option)
+        return Cls(self.name, parent=parent, model=self)
+
+    @property
+    def many(self):
+        """This option may has many values"""
+        return self.kwargs.get('many')
+
+    @property
+    def value(self):
+        """The default value for this option"""
+        return self.kwargs.get('value')
+
+    def hints(self):
+        return [('Type', self.cls), ('Many', self.many)]
+
+
 class Option:
 
     def __init__(self, name, parent=None, model=None):
@@ -62,12 +87,22 @@ class Option:
         else:
             self.reset()
 
+    def get(self):
+        """str: return raw data for this option."""
+        if self._value is None:
+            # TODO: not right if default value is list
+            if self.model.value is not None:
+                return str(self.model.value)
+        return self._value
+
     def check(self, data: str):
         pass
 
     def normalize(self):
-        assert isinstance(self._value, str)
-        return self._value.splitlines() if self.model.many else self._value
+        v = self._value
+        assert isinstance(v, str)
+        self.check(v)
+        return v.splitlines() if self.model.many else v
 
     def hints(self):
         return ''
@@ -76,8 +111,8 @@ class Option:
         fmt = '%-20s: %s'
         hints = [self.hints()]
         hints.extend([(fmt % x) for x in self.model.hints()])
-        if getattr(self, 'choices', None):
-            values = ', '.join(self.choices)
+        if getattr(self, 'get_choices', None):
+            values = ', '.join(self.get_choices())
             hints.append(fmt % ('Available values', values))
         hints.append('')
         return '\n'.join(hints)
@@ -109,43 +144,22 @@ class Option:
         self._value = None
 
 
-class OptionModel:
-
-    def __init__(self, name, cls=None, **kwargs):
-        self.name = name
-        self.cls = cls
-        self.kwargs = kwargs
-
-    def factory(self, parent):
-        Cls = globals().get(self.cls, Option)
-        return Cls(self.name, parent=parent, model=self)
-
-    @property
-    def many(self):
-        """This option may has many values"""
-        return self.kwargs.get('many')
-
-    @property
-    def value(self):
-        """The default value for this option"""
-        return self.kwargs.get('value')
-
-    def hints(self):
-        return [('Type', self.cls), ('Many', self.many)]
-
-
 class PathOption(Option):
     pass
 
 
 class PkgPathOption(PathOption):
+    """
+    It could be relative path or absolute path.
+
+    If package name is different from last path, use suffix format:
+
+        path@pkgname
+
+    """
 
     def hints(self):
-        return dedent("""\
-        It could be relative path or absolute path.
-
-        If package name is different from last path, use suffix format "path@pkgname"
-        """)
+        return dedent(PkgPathOption.__doc__)
 
 
 class FileOption(PathOption):
@@ -157,11 +171,13 @@ class BoolOption(Option):
     CHOICES = '0', '1', 'True', 'False'
 
     def check(self, data: str):
-        if data not in self.choices:
+        if data not in BoolOption.CHOICES:
             raise ValueError('invalid %s' % repr(data))
 
     def normalize(self):
-        return 1 if self._value in ['1', 'True'] else 0
+        v = self._value
+        self.check(v)
+        return 1 if v in ['1', 'True'] else 0
 
 
 class IntOption(Option):
@@ -171,38 +187,42 @@ class IntOption(Option):
             raise ValueError('invalid integer %s' % repr(data))
 
     def normalize(self):
-        return int(self._value)
+        v = self._value
+        self.check(v)
+        return int(v)
 
 
 class EnumOption(Option):
 
-    @property
-    def choices(self):
-        return getattr(
-            self.kwargs, 'choices',
-            getattr(self, 'CHOICES', {})
-        )
+    def get_choices(self):
+        return getattr(self.model.kwargs, 'choices',
+                       getattr(self, 'CHOICES', []))
 
     def check(self, data: str):
-        if data not in self.choices:
-            raise ValueError(f'invalid choice "{data}", not in {self.choices}')
+        rlist = self.get_choices()
+        if data not in rlist:
+            raise ValueError(f'invalid choice "{data}", not in {rlist}')
 
 
 class EnumIntOption(EnumOption):
 
     def check(self, data: str):
-        if not data.isdigit() or int(data) not in self.choices:
-            raise ValueError(f'invalid choice "{data}", not in {self.choices}')
+        rlist = self.get_choices()
+        if not data.isdigit() or int(data) not in rlist:
+            raise ValueError(f'invalid choice "{data}", not in {rlist}')
 
     def normalize(self):
+        self.check(self._value)
         return int(self._value)
 
 
 class KeyOption(Option):
 
     def normalize(self):
-        assert isinstance(self._value, str)
-        return self._value.split()
+        v = self._value
+        assert isinstance(v, str)
+        self._check(v)
+        return v.split()
 
     def push(self, data: str):
         value = data.strip()
@@ -227,7 +247,14 @@ class KeyOption(Option):
 
 
 class TextOption(Option):
-    pass
+
+    def load(self, filename):
+        with open(filename) as f:
+            self.value = f.read()
+
+    def store(self, filename):
+        with open(filename, 'w') as f:
+            f.write(self.get())
 
 
 class NameOption(TextOption):
@@ -308,11 +335,20 @@ class RftAttrFilter(ListOption):
     pass
 
 
+PACK_SECTION = [
+    OptionModel(
+        name='pyi_options',
+        cls='TextOption',
+        many=True,
+    ),
+]
+
+
 SECTIONS = {
     'pyarmor': [],
     'finder': [],
     'builder': [],
-    'pack': [],
+    'pack': PACK_SECTION,
 
     # Group: filter
     'assert.import': [],
@@ -378,6 +414,8 @@ SECTIONS = {
             many=True,
         ),
     ],
+
+    'pack': PACK_SECTION,
 
     'rft': [
         OptionModel(
