@@ -83,20 +83,25 @@ class Option:
         return '\n'.join(hints)
 
     def push(self, data: str):
-        items = self.value.splitlines() if self.value else []
-        value = data.strip()
-        if value not in items:
+        if self._value:
+            items = self._value.splitlines()
+            value = data.strip()
+            if value in items:
+                return
             items.append(value)
             self.value = '\n'.join(items)
+        else:
+            self.value = data.strip()
 
     def pop(self, data: str):
-        items = self.value.splitlines() if self.value else []
-        try:
-            items.remove(data.strip())
-        except ValueError:
-            pass
-        else:
-            self.value = '\n'.join(items)
+        if self._value:
+            items = self._value.splitlines()
+            try:
+                items.remove(data.strip())
+            except ValueError:
+                pass
+            else:
+                self.value = '\n'.join(items)
 
     def reset(self):
         """Clear option settings"""
@@ -191,6 +196,34 @@ class EnumIntOption(EnumOption):
 
     def normalize(self):
         return int(self._value)
+
+
+class KeyOption(Option):
+
+    def normalize(self):
+        assert isinstance(self._value, str)
+        return self._value.split()
+
+    def push(self, data: str):
+        value = data.strip()
+        if self._value:
+            items = self._value.split()
+            if value in items:
+                return
+            items.append(value)
+            self.value = ' '.join(items)
+        else:
+            self.value = value
+
+    def pop(self, data: str):
+        if self._value:
+            items = self._value.split()
+            try:
+                items.remove(data.strip())
+            except ValueError:
+                pass
+            else:
+                self.value = ' '.join(items)
 
 
 class TextOption(Option):
@@ -400,12 +433,17 @@ SECTIONS = {
         ),
         OptionModel(
             name='external_types',
-            cls='RftNamePattern',
+            cls='KeyOption',
+            many=True,
+        ),
+        OptionModel(
+            name='include_attrs',
+            cls='KeyOption',
             many=True,
         ),
         OptionModel(
             name='external_attrs',
-            cls='RftNamePattern',
+            cls='KeyOption',
             many=True,
         ),
         OptionModel(
@@ -417,23 +455,17 @@ SECTIONS = {
             cls='RftAttrFilter',
         ),
         OptionModel(
+            name='arg_rules',
+            cls='RftAttrFilter',
+        ),
+        OptionModel(
             name='var_types',
             cls='DictOption',
         ),
-    ],
-    'rft_filter': [
+
         OptionModel(
             name='obf_attribute',
             cls='BoolOption',
-        ),
-        OptionModel(
-            name='obf_string',
-            cls='BoolOption',
-        ),
-        OptionModel(
-            name='obf_include_strings',
-            cls='PatternOption',
-            many=True,
         ),
         OptionModel(
             name='obf_attr_filters',
