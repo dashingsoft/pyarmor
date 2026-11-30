@@ -41,11 +41,17 @@ class Option:
 
     @property
     def value(self):
+        """any: return real value of this option.
+
+        if this option is not set, return its default value
+
+        if no default value, return None
+        """
         if self._value is None:
             self._value = self.parent.fetch(self.name)
             if self._value is None:
                 return self.model.value
-        return self._value
+        return self.normalize()
 
     @value.setter
     def value(self, data: str):
@@ -59,6 +65,10 @@ class Option:
     def check(self, data: str):
         pass
 
+    def normalize(self):
+        assert isinstance(self._value, str)
+        return self._value.splitlines() if self.model.many else self._value
+
     def hints(self):
         return ''
 
@@ -66,8 +76,8 @@ class Option:
         fmt = '%-20s: %s'
         hints = [self.hints()]
         hints.extend([(fmt % x) for x in self.model.hints()])
-        if getattr(self, 'CHOICES', None):
-            values = ', '.join(self.CHOICES)
+        if getattr(self, 'choices', None):
+            values = ', '.join(self.choices)
             hints.append(fmt % ('Available values', values))
         hints.append('')
         return '\n'.join(hints)
@@ -108,7 +118,7 @@ class OptionModel:
     @property
     def many(self):
         """This option may has many values"""
-        return self.kwargs.get('many', False)
+        return self.kwargs.get('many')
 
     @property
     def value(self):
@@ -139,18 +149,48 @@ class FileOption(PathOption):
 
 class BoolOption(Option):
 
-    CHOICES = '0', '1'
+    CHOICES = '0', '1', 'True', 'False'
 
     def check(self, data: str):
-        if data not in self.CHOICES:
+        if data not in self.choices:
             raise ValueError('invalid %s' % repr(data))
+
+    def normalize(self):
+        return 1 if self._value in ['1', 'True'] else 0
+
+
+class IntOption(Option):
+
+    def check(self, data: str):
+        if not data.isdigit():
+            raise ValueError('invalid integer %s' % repr(data))
+
+    def normalize(self):
+        return int(self._value)
 
 
 class EnumOption(Option):
 
+    @property
+    def choices(self):
+        return getattr(
+            self.kwargs, 'choices',
+            getattr(self, 'CHOICES', {})
+        )
+
     def check(self, data: str):
-        if data not in self.CHOICES:
-            raise ValueError('invalid %s' % repr(data))
+        if data not in self.choices:
+            raise ValueError(f'invalid choice "{data}", not in {self.choices}')
+
+
+class EnumIntOption(EnumOption):
+
+    def check(self, data: str):
+        if not data.isdigit() or int(data) not in self.choices:
+            raise ValueError(f'invalid choice "{data}", not in {self.choices}')
+
+    def normalize(self):
+        return int(self._value)
 
 
 class TextOption(Option):
@@ -187,7 +227,7 @@ class RftAttrEnum(EnumOption):
     CHOICES = 'ask', 'log', 'yes', 'no', 'err'
 
 
-class RftArgEnum(EnumOption):
+class RftArgEnum(EnumIntOption):
     """How to rename argument
 
     - 0: no rename arguments
@@ -196,7 +236,7 @@ class RftArgEnum(EnumOption):
     - 3: rename all arguments
     """
 
-    CHOICES = '0', '1', '2', '3'
+    CHOICES = 0, 1, 2, 3
 
 
 class RftNamePattern(TextOption):
@@ -325,7 +365,7 @@ SECTIONS = {
         OptionModel(
             name='argument_mode',
             cls='RftArgEnum',
-            value='3',
+            value=3,
         ),
         OptionModel(
             name='export_mode',
@@ -345,6 +385,17 @@ SECTIONS = {
         OptionModel(
             name='exclude_funcs',
             cls='RftNamePattern',
+            many=True,
+        ),
+        OptionModel(
+            name='rename_module_mode',
+            cls='EnumIntOption',
+            choices=(0, 1, 2),
+            value=0,
+        ),
+        OptionModel(
+            name='untouched_module_names',
+            cls='EnumOption',
             many=True,
         ),
         OptionModel(
@@ -408,8 +459,32 @@ SECTIONS = {
             value='pyarmor.mini.pyarmor_mini',
         ),
     ],
-    'vmc': [],
-    'ecc': [],
+    'vmc': [
+        OptionModel(
+            name='return_mode',
+            cls='BoolOption',
+            value=True,
+        ),
+        OptionModel(
+            name='untouched_nodes',
+            cls='EnumOption',
+            many=True,
+            choices=('Return', 'TryStar', 'Try', 'With', 'Raise', 'Delete'),
+        ),
+    ],
+    'ecc': [
+        OptionModel(
+            name='return_mode',
+            cls='BoolOption',
+            value=1,
+        ),
+        OptionModel(
+            name='untouched_nodes',
+            cls='EnumOption',
+            many=True,
+            choices=('Return', 'TryStar', 'Try', 'With', 'Raise', 'Delete'),
+        ),
+    ],
 }
 
 
