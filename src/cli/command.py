@@ -97,17 +97,17 @@ class Commander:
             'select domain (default: project)'
         ).add_mutually_exclusive_group()
         group.add_argument(
-            '-l', '--local', dest='domain', default='local',
+            '-l', '--local', dest='domain', default='project',
             action="store_const", const='local',
             help='enter local domain'
         )
         group.add_argument(
-            '-g', '--global', dest='domain', default='local',
+            '-g', '--global', dest='domain', default='project',
             action="store_const", const='global',
             help='enter global domain'
         )
         group.add_argument(
-            '-p', '--project', dest='domain', default='local',
+            '-p', '--project', dest='domain', default='project',
             action="store_const", const='project',
             help='enter project domain'
         )
@@ -298,6 +298,8 @@ class Commander:
         self.env_parser(subparsers)
         self.init_parser(subparsers)
         self.build_parser(subparsers)
+        self.obf_parser(subparsers)
+        self.pack_parser(subparsers)
 
         return parser
 
@@ -444,6 +446,10 @@ class Commander:
         logger.info('load project ...')
         project.load(cfgdata)
         logger.info('load project end')
+
+        logger.info('init build environents ...')
+        project.reset_env_sections(PyarmorShell(ctx, domain='project'))
+        logger.info('init build environents end')
 
         packer = Packer(project, args.pack, args.output)
         packer.analysis()
