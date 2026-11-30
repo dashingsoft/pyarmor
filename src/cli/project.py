@@ -811,7 +811,8 @@ class Project:
     def pack_options(self):
         """Pack mode options"""
         if self._pack_options is None:
-            self._pack_options = self.ctx.pyi_options
+            sect = self._get_section_options('pack')
+            self._pack_options = sect.get('pyi_options', [])
         return self._pack_options
 
     @property
