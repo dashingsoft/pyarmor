@@ -389,8 +389,8 @@ class Project:
         self._namespaces = []
 
         self._rft_options = None
-        self._rft_filters = None
-        self._rft_rulers = None
+        # self._rft_filters = None
+        # self._rft_rulers = None
 
         self._rmodules = None
         self._builtins = None
@@ -408,6 +408,8 @@ class Project:
         self._ecc_options = None
 
         self._pack_options = None
+        self._plugins = None
+        self._env_sections = None
 
         # Log variable name in chain attributes
         #
@@ -520,6 +522,15 @@ class Project:
         for x in self._namespaces:
             yield x
 
+    def _get_section_options(self, name):
+        section = self._env_options.get(name)
+        if section is None:
+            raise RuntimeError('no section "%s" found' % name)
+        return {
+            opt.name: opt.value for opt in section.options
+            if opt.value is not None
+        }
+
     @property
     def std_options(self):
         """Options got from ctx.builder, not in project"""
@@ -571,7 +582,7 @@ class Project:
 
           This option is one list of patterns of `fnmatch`
 
-        - argument_mode: enum('0', '1', '2', '3')
+        - argument_mode:
 
           0: "no", no reform any argument node
           1: "pos", reform posonly arguments
@@ -580,25 +591,13 @@ class Project:
 
           Note that if function is exported, no arguments reformed
 
-        - obf_attribute: enum(no, yes, all)
+        - obf_attribute:
 
           Reform attribute node to setattr() or getattr()
 
-          0, do not reform attribute to setattr or getattr
-          1, reform attribute node by rft_attribute_filters
-          2, reform all attribute node
-
-        - obf_string: enum(no, yes, all)
-
-          Reform string constant to security mode
-
-          It only works for std/mini target
-
-          It's always 0 for plain target
-
-          0, no reform string
-          1, reform string by rft_string_filters
-          2, reform all string
+          0: do not reform attribute to setattr or getattr
+          1: reform attribute node by rft_attribute_filters
+          2: reform all attribute node
 
         - export_mode: bool
 
@@ -655,16 +654,11 @@ class Project:
             err: raise error
         """
         if self._rft_options is None:
-            cfg = self.ctx.cfg
-            sect = 'rft'
-            if cfg.has_section(sect):
-                self._rft_options = dict(cfg.items(sect))
-            else:
-                self._rft_options = {}
+            self._rft_options = self._get_section_options('rft')
         return self._rft_options
 
-    def rft_opt(self, name):
-        return self.rft_options.get(name)
+    def rft_opt(self, name, default=None):
+        return self.rft_options.get(name, default)
 
     @property
     def rft_exclude_names(self):
@@ -680,38 +674,13 @@ class Project:
         It supports pattern match as fnmatchcase
         Pattern only match one level
         """
-        value = self.rft_opt('exclude_names')
-        if value:
-            for x in value.splitlines():
-                yield x
+        for x in self.rft_opt('exclude_names', []):
+            yield x
 
     @property
     def rft_exclude_funcs(self):
         """No touch arguments for listed functions"""
-        value = self.rft_opt('exclude_funcs')
-        if value:
-            for x in value.splitlines():
-                yield x
-
-    @property
-    def rft_filters(self):
-        if self._rft_filters is None:
-            cfg = self.ctx.cfg
-            sect = 'rft_filter'
-            if cfg.has_section(sect):
-                self._rft_filters = dict(cfg.items(sect))
-            else:
-                self._rft_filters = {}
-        return self._rft_filters
-
-    @property
-    def obf_include_strings(self):
-        """A list of re pattern based on obf_string
-
-        All matched string in ast.Tree will be transformed
-        """
-        value = self.rft_filters.get('obf_include_strings', '')
-        for x in value.splitlines():
+        for x in self.rft_opt('exclude_funcs', []):
             yield x
 
     @property
@@ -721,20 +690,8 @@ class Project:
         All matched ast.Attribute will be transformed to call
         setattr() or getattr() to hide attribute name
         """
-        value = self.rft_filters.get('obf_attr_filters', '')
-        for x in value.splitlines():
+        for x in self.rft_opt('obf_attr_filters', []):
             yield x
-
-    @property
-    def rft_rulers(self):
-        if self._rft_rulers is None:
-            cfg = self.ctx.cfg
-            sect = 'rft_ruler'
-            if cfg.has_section(sect):
-                self._rft_rulers = dict(cfg.items(sect))
-            else:
-                self._rft_rulers = {}
-        return self._rft_rulers
 
     @property
     def rft_attr_rules(self):
@@ -752,8 +709,7 @@ class Project:
 
         Use rule "*.write -> *.write" to keep all write attribute
         """
-        value = self.rft_options.get('attr_rules', '')
-        for x in value.splitlines():
+        for x in self.rft_opt('attr_rules', []):
             yield x
 
     @property
@@ -762,8 +718,7 @@ class Project:
 
         If can't decide function type, use ruler to rename arg
         """
-        value = self.rft_options.get('call_rules', '')
-        for x in value.splitlines():
+        for x in self.rft_opt('call_rules', []):
             yield x
 
     @property
@@ -777,8 +732,7 @@ class Project:
 
         This kind of rule could be used to rename string `msg`
         """
-        value = self.rft_options.get('rft_arg_rules', '')
-        for x in value.splitlines():
+        for x in self.rft_opt('arg_rules', []):
             yield x
 
     @property
@@ -797,8 +751,8 @@ class Project:
         """
         if self._rft_type_rules is None:
             vartypes = {}
-            lines = self.rft_opt('var_types')
-            for line in lines.splitlines() if lines else []:
+            lines = self.rft_opt('var_types', [])
+            for line in lines.splitlines():
                 varinfo, tname = line.split()
                 if varinfo.endswith('}'):
                     info = varinfo[:-1].replace('{', '')
@@ -827,14 +781,7 @@ class Project:
           scripts
         """
         if self._mini_options is None:
-            cfg = self.ctx.cfg
-            sect = 'mini'
-            if cfg.has_section(sect):
-                self._mini_options = dict(cfg.items(sect))
-            else:
-                self._mini_options = {}
-            self._mini_options.setdefault(
-                'import_from', 'pyarmor.mini.pyarmor_mini')
+            self._mini_options = self._get_section_options('mini')
         return self._mini_options
 
     def mini_opt(self, name):
@@ -844,12 +791,7 @@ class Project:
     def vmc_options(self):
         """VMC mode options"""
         if self._vmc_options is None:
-            cfg = self.ctx.cfg
-            sect = 'vmc'
-            if cfg.has_section(sect):
-                self._vmc_options = dict(cfg.items(sect))
-            else:
-                self._vmc_options = {}
+            self._vmc_options = self._get_section_options('vmc')
         return self._vmc_options
 
     def vmc_opt(self, name):
@@ -859,12 +801,7 @@ class Project:
     def ecc_options(self):
         """ECC mode options"""
         if self._ecc_options is None:
-            cfg = self.ctx.cfg
-            sect = 'ecc'
-            if cfg.has_section(sect):
-                self._ecc_options = dict(cfg.items(sect))
-            else:
-                self._ecc_options = {}
+            self._ecc_options = self._get_section_options('ecc')
         return self._ecc_options
 
     def ecc_opt(self, name):
@@ -906,10 +843,8 @@ class Project:
     @property
     def rft_external_types(self):
         """External types manual"""
-        value = self.rft_options.get('external_types', '')
-        if value:
-            for x in value.split():
-                yield x
+        for x in self.rft_options.get('external_types', []):
+            yield x
 
     @property
     def rft_external_attrs(self):
@@ -917,19 +852,17 @@ class Project:
         x means append to attrs of rft_external_types
         !x means exclude x from attrs of rft_external_types
         """
-        value = self.rft_options.get('external_attrs', '')
-        if value:
-            for x in value.split():
-                yield x
+        for x in self.rft_options.get('external_attrs', []):
+            yield x
 
     @property
     def rft_include_attrs(self):
         """List attributes need to be renamed on unknown type"""
         if self._rft_include_attrs is None:
             self._rft_include_attrs = set()
-            value = self.rft_options.get('include_attrs', '')
-            if value:
-                self._rft_include_attrs.update(value.split())
+            self._rft_include_attrs.update(
+                self.rft_options.get('include_attrs', [])
+            )
         return self._rft_include_attrs
 
     @property
@@ -943,7 +876,7 @@ class Project:
             def is_excluded(name):
                 return any([fnmatchcase(name, p) for p in excls])
 
-            if value == '2' or (value == '1' and self._scripts):
+            if value == 2 or (value == 1 and self._scripts):
                 results.update([x.name for x in self._modules +
                                 self._packages + self._namespaces
                                 if not is_excluded(x.name)])
@@ -955,10 +888,37 @@ class Project:
     def rft_exclude_module_names(self):
         """List all modules need not to be renamed."""
         if self._rft_exclude_module_names is None:
-            value = self.rft_opt('exclude_module_names', '')
-            self._rft_exclude_module_names = value.split()
+            self._rft_exclude_module_names = self.rft_opt(
+                'untouched_module_names', [])
         for x in self._rft_exclue_module_names:
             yield x
+
+    @property
+    def plugins(self):
+        """dict: enable plugins for this project."""
+
+        if self._plugins is None:
+
+            def mix_const(value):
+                """Return True if need obfuscate this value."""
+                return (isinstance(value, str) and 4 < len(value) < 200
+                        and value[:2] != '__')
+
+            def post_script(filename, code):
+                """Patch code."""
+                return code
+
+            self._plugins = {
+                'mix_const': mix_const if self.ctx.mix_str else False,
+                'post_script': False,
+            }
+
+        return self._plugins
+
+    def reset_env_sections(self, env):
+        self._env_sections = {
+            sect.name: sect for sect in env.get_sections()
+        }
 
     def get_module(self, qualname):
         """Get module in the project by unique qualname
