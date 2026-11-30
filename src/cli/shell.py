@@ -21,6 +21,7 @@
 #
 import configparser
 import cmd
+import glob
 import shlex
 
 from .model import SECTIONS, GROUPS
@@ -284,8 +285,13 @@ class PyarmorShell(cmd.Cmd):
         ps.add_section('mini')
         ps.add_section('vmc')
         ps.add_section('ecc')
+        ps.add_section('pack')
 
         return {'global': gs, 'local': ls, 'project': ps}
+
+    @property
+    def domain(self):
+        return self._domain
 
     @property
     def section(self):
@@ -378,7 +384,7 @@ class PyarmorShell(cmd.Cmd):
             self.printf('No found any', repr(arg))
             return
         for opt in options:
-            value = opt.value
+            value = opt.get()
             if value is not None:
                 self.printf('%-20s= %s' % (opt.name, value))
 
@@ -468,11 +474,66 @@ class PyarmorShell(cmd.Cmd):
         else:
             self.printf('No found', name)
 
-    def completedefault(self, text, line, begidx, endidx):
-        """It seems only work since Python 3.13"""
+    def do_load(self, arg):
+        """Load option value from file."""
+        if arg.find(' ') == -1:
+            self.printf('Missing filename')
+            return
+        name, value = arg.split(None, 1)
+        item = self.find(name)
+        if item and hasattr(item, 'load'):
+            item.load(value)
+            self._domain.dirty = True
+            self.do_get(name)
+        else:
+            self.printf('No found', name)
+
+    def do_store(self, arg):
+        """Store option value to file."""
+        if arg.find(' ') == -1:
+            self.printf('Missing filename')
+            return
+        name, value = arg.split(None, 1)
+        item = self.find(name)
+        if item and hasattr(item, 'store'):
+            item.store(value)
+            self._domain.dirty = True
+            self.do_get(name)
+        else:
+            self.printf('No found', name)
+
+    def complete_use(self, text, line, begidx, endidx):
+        """It works since Python 3.13 on MacOS."""
+        return [x for x in self._domains.keys() if x.startswith(text)]
 
     def complete_cd(self, text, line, begidx, endidx):
-        """It seems only work since Python 3.13"""
+        return [x for x in self.section.children.keys() if x.startswith(text)]
+
+    def complete_info(self, text, line, begidx, endidx):
+        return ([x.name for x in self.get_options(text)] +
+                [x for x in self.section.children.keys()
+                 if x.startswith(text)])
+
+    def complete_get(self, text, line, begidx, endidx):
+        return [x.name for x in self.get_options(text)]
+    complete_push = complete_pop = complete_get
+
+    def complete_set(self, text, line, begidx, endidx):
+        fields = line[:begidx].split()
+        n = len(fields)
+        if n == 1:
+            return [x.name for x in self.get_options(text)]
+        item = self.find(fields[1])
+        if item and hasattr(item, 'get_choices'):
+            return [str(x) for x in item.get_choices()]
+
+    def complete_load(self, text, line, begidx, endidx):
+        n = len(line[:begidx].split())
+        return ([x.name for x in self.get_options(text)]
+                if n == 1 else
+                glob.glob(f'{text}*') if n == 2
+                else [])
+    complete_store = complete_load
 
 
 if __name__ == '__main__':
