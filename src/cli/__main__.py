@@ -393,10 +393,7 @@ https://pyarmor.readthedocs.io/en/stable/reference/man.html
 
 def main_parser(cmd=None):
     """
-    register Pyarmor
-       reg       Register Pyarmor or update old Pyarmor license
-
-    obfuscate one script by simple way (junior user)
+    obfuscate scripts by simple way (junior user)
        obf       Obfuscated scripts (v9)
        pack      Like `obf`, but pack them to one bundle
 
@@ -404,15 +401,21 @@ def main_parser(cmd=None):
        init      Create a project to manage scripts and modules
        build     Obfuscate project scripts, modules and packages
        env       Get and set v9 build environments
+       shell     Start Pyarmor shell to execute v9 commands
 
     generate Pyarmor 8 obfuscated scripts
        gen       Obfuscate scripts (v8)
        cfg       Get and set v8 build environments
+
+    register Pyarmor
+       reg       Register Pyarmor or update old Pyarmor license
+       auth      Start auth server for local docker containers
     """
     parser = argparse.ArgumentParser(
         prog='pyarmor',
         fromfile_prefix_chars='@',
         formatter_class=argparse.RawDescriptionHelpFormatter,
+        usage="pyarmor [-h] [-v] [-q] [-d] <command> [args]",
         epilog=cmd_epilog,
     )
     parser.add_argument(
@@ -425,15 +428,16 @@ def main_parser(cmd=None):
     )
     parser.add_argument(
         '-d', '--debug', action='store_true',
-        help='generate debug file "pyarmor.debug.log"'
+        help='enable debug log to `pyarmor.debug.log`'
     )
     parser.add_argument(
         '-i', dest='interactive', action='store_true',
-        help=argparse.SUPPRESS,
+        help=argparse.SUPPRESS
     )
     parser.add_argument('--home', help=argparse.SUPPRESS)
 
     subparsers = parser.add_subparsers(
+        prog='pyarmor',
         title='These are common Pyarmor commands used in various situations',
         metavar='show subcommand usage by `pyarmor <command> -h`',
         description=textwrap.dedent(main_parser.__doc__),
@@ -449,6 +453,8 @@ def main_parser(cmd=None):
         cmd.build_parser(subparsers)
         cmd.obf_parser(subparsers)
         cmd.pack_parser(subparsers)
+        cmd.shell_parser(subparsers)
+        cmd.auth_parser(subparsers)
 
     return parser
 
