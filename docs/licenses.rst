@@ -193,8 +193,10 @@ If activation file isn't used, and purchasing date is in 30 days, refund is acce
 
 Out of 30 days, or activation file has been used, refund request will be rejected, Pyarmor Team may not reply in this case.
 
-Appendix
-========
+.. _appendix:
+
+Hot Questions
+=============
 
 What is one product
 -------------------
@@ -356,7 +358,7 @@ Please refer to `What need to do after upgrading Pyarmor <how-to/register.html#p
 
 In short, if it could be upgraded successfully by the guide in the documentation, it's OK. If something is wrong, this license can't be upgraded. Pyarmor Team doesn't handle this kind of request, there may be no any reply.
 
-Q & A
+Misc.
 -----
 
 **I have just started selling my product, do I can use Pyarmor trial version to product it**
