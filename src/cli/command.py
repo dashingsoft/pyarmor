@@ -40,7 +40,6 @@ class Commander:
             'init',
             aliases=['i'],
             formatter_class=argparse.RawDescriptionHelpFormatter,
-            description='init project in current path',
         )
 
         parser.add_argument(
@@ -276,6 +275,28 @@ class Commander:
 
         parser.set_defaults(func=self.cmd_pack)
 
+    def shell_parser(self, subparsers):
+        parser = subparsers.add_parser(
+            'shell',
+            formatter_class=argparse.RawTextHelpFormatter,
+        )
+        parser.set_defaults(func=self.cmd_shell)
+
+    def auth_parser(self, subparsers):
+        parser = subparsers.add_parser(
+            'auth',
+            formatter_class=argparse.RawTextHelpFormatter,
+        )
+        parser.add_argument(
+            '-b', '--background', action='store_true',
+            help='Enable daemon mode'
+        )
+        parser.add_argument(
+            'regfile', nargs='?',
+            help='group device registration file for this machine'
+        )
+        parser.set_defaults(func=self.cmd_auth)
+
     def main_parser(self):
         parser = argparse.ArgumentParser(
             prog='pyarmor',
@@ -300,6 +321,7 @@ class Commander:
         self.build_parser(subparsers)
         self.obf_parser(subparsers)
         self.pack_parser(subparsers)
+        self.shell_parser(subparsers)
 
         return parser
 
@@ -311,12 +333,19 @@ class Commander:
         else:
             parser.print_help()
 
+    def _upgrade_old_project(self, cfg, sect):
+        # Prior to 9.3.2, these old values use '%20%' as ' ' and
+        # joined with ' '
+        for opt in ('scripts', 'modules', 'packages', 'excludes'):
+            item = cfg.get(sect, opt, None)
+            if not item:
+                continue
+            cfg.get(sect, opt, '\n'.join([
+                x.repleace('%20%', ' ') for x in item.split()
+            ]))
+
     def cmd_init(self, ctx, args):
         logger.debug('init %s', args)
-
-        sep = ','
-        cfgsep = ' '
-        data = {}
 
         cfg = configparser.ConfigParser(
             empty_lines_in_values=False,
@@ -340,12 +369,23 @@ class Commander:
                     logger.debug('remove file: %s', profile)
                     rmfile(profile)
 
+        # Since v9.3.2, add project version
+        version = '1'
+
         if cfg.has_section(sectname):
             logger.info('change project settings')
+            self._check_project_version(cfg, sectname, version)
+            if cfg.getint(sectname, 'version', None) is None:
+                cfg.set(sectname, 'version', version)
+                self._upgrade_old_project(cfg, sectname)
         else:
             cfg.add_section(sectname)
+            cfg.set(sectname, 'version', version)
 
         sect = cfg[sectname]
+        data = {}
+        sep = ','
+
         if args.src:
             src = abspath(args.src)
             if not sect.get('src'):
@@ -390,11 +430,11 @@ class Commander:
             old = sect.get(key)
             if old is not None:
                 logger.info('overwrite %s: %s', key, old)
-            if isinstance(value, (tuple, list)):
-                value = cfgsep.join([
-                    x.replace(' ', '%20%') for x in value
-                ])
-            sect[key] = value
+            sect[key] = (
+                '\n'.join(value)
+                if isinstance(value, (tuple, list)) else
+                value
+            )
 
         logger.info('project information')
         for key, value in cfg.items(sectname):
@@ -406,6 +446,11 @@ class Commander:
         with open(ctx.local_config, 'w', encoding=ctx.encoding) as f:
             cfg.write(f)
         logger.info('project saved')
+
+    def check_pyarmor_version(self, ctx, minor, major):
+        x, y = ctx.python_version
+        if not (x == 3 and (minor <= y <= major)):
+            raise CliError(f'unsupported Python 3.{y}')
 
     def cmd_build(self, ctx, args):
         """Obfuscate all scripts, modules and packages in project
@@ -424,16 +469,14 @@ class Commander:
             pyarmor build --mini
 
         """
+        self.check_pyarmor_version(9, 15)
         logger.debug('build %s', args)
+
         cfg = configparser.ConfigParser(
             empty_lines_in_values=False,
             interpolation=configparser.ExtendedInterpolation(),
         )
         cfg.read([ctx.local_config], encoding=ctx.encoding)
-
-        x, y = ctx.python_version
-        if not (x == 3 and y > 8 and y < 16):
-            raise CliError('`pyarmor build` only works for Python 3.9+')
 
         sectname = 'project'
         if not cfg.has_section(sectname):
@@ -441,15 +484,18 @@ class Commander:
 
         cfgdata = dict(cfg.items(sectname))
         logger.debug('project: %s', cfgdata)
+        if cfg.getint(sectname, 'version', None) is None:
+            logger.info('upgrade old project')
+            cfg.set(sectname, 'version', '1')
+            self._upgrade_old_project(cfg, sectname)
+            with open(ctx.local_config, 'w') as f:
+                cfg.write(f)
 
+        domain = PyarmorShell(ctx, domain='project').domain
         project = Project(ctx)
         logger.info('load project ...')
-        project.load(cfgdata)
+        project.load(domain)
         logger.info('load project end')
-
-        logger.info('init build environents ...')
-        project.reset_env_sections(PyarmorShell(ctx, domain='project'))
-        logger.info('init build environents end')
 
         packer = Packer(project, args.pack, args.output)
         packer.analysis()
@@ -591,10 +637,22 @@ class Commander:
             shell.cmdloop()
 
     def cmd_obf(self, ctx, args):
-        print(ctx, args)
+        pass
 
     def cmd_pack(self, ctx, args):
-        print(ctx, args)
+        pass
+
+    def cmd_shell(self, ctx, args):
+        logger.debug('shell %s', args)
+        PyarmorShell(ctx, domain='project').cmdloop()
+
+    def cmd_auth(self, ctx, args):
+        import sys
+        from subprocess import check_call
+        args = [sys.executable, '-m', 'pyarmor.cli.docker']
+        n = sys.argv.index('auth')
+        args.extend(sys.argv[n+1:])
+        check_call(args)
 
 
 def test_main(args, target='rft', log=False):

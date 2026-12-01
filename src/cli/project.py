@@ -916,11 +916,6 @@ class Project:
 
         return self._plugins
 
-    def reset_env_sections(self, env):
-        self._env_sections = {
-            sect.name: sect for sect in env.get_sections()
-        }
-
     def get_module(self, qualname):
         """Get module in the project by unique qualname
         It equals one dict: map_qualname_to_module
@@ -946,7 +941,7 @@ class Project:
     def relsrc(self, path):
         return relpath(path, self.src)
 
-    def load(self, data):
+    def load(self, domain):
         """Init project object with dict
 
         It equals:
@@ -957,28 +952,30 @@ class Project:
         dp = joinpath(self.ctx.local_path, 'project')
         os.makedirs(dp, exist_ok=True)
 
-        def vlist(name):
-            return [x.strip().replace('%20%', ' ')
-                    for x in data.get(name, '').split()]
+        data = {opt.name: opt.value for opt in domain.options}
+        self._env_sections = {
+            sect.name: sect for sect in domain.get_sections()
+        }
+        self._env_sections['project'] = data
 
         src = self.src = data['src']
         name = data.get('name')
-        excludes = vlist('excludes') + list(GLOBAL_EXCLS)
+        excludes = data.get('excludes', []) + list(GLOBAL_EXCLS)
         proexcls = [x.strip(':') for x in excludes
                     if x.find(':') < 1]
 
         scripts = []
-        for pat in vlist('scripts'):
+        for pat in data.get('scripts', []):
             scripts.extend(search_item(src, pat, proexcls))
         self._scripts.extend([
             Script(self.relsrc(x), parent=self) for x in scripts
         ])
 
         modules = []
-        for pat in vlist('modules'):
+        for pat in data.get('modules', []):
             modules.extend(search_item(src, pat, proexcls))
 
-        packages = vlist('packages')
+        packages = data.get('packages', [])
         if packages:
             for item in packages:
                 # 3 forms: path, path@name, @sect
@@ -997,8 +994,8 @@ class Project:
                               excludes=excludes)
                 self._packages.append(obj)
 
-        recursive = data.get('recursive', '0')
-        if recursive == '1':
+        recursive = data.get('recursive')
+        if recursive:
             pkginit = joinpath(src, '__init__.py')
             if exists(pkginit):
                 pkgname = name if name else basename(src)
