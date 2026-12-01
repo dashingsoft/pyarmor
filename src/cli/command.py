@@ -231,12 +231,6 @@ class Commander:
             aliases=['o'],
             formatter_class=argparse.RawTextHelpFormatter,
         )
-
-        parser.add_argument(
-            '-S', '--level', type=int, default=5,
-            choices=range(1, 6),
-            help='security level, default: 5'
-        )
         parser.add_argument(
             '-O', '--output', metavar='PATH',
             help='output path, default is "dist"'
@@ -252,12 +246,6 @@ class Commander:
         parser = subparsers.add_parser(
             'pack',
             formatter_class=argparse.RawTextHelpFormatter,
-        )
-
-        parser.add_argument(
-            '-S', '--level', type=int, default=5,
-            choices=range(1, 6),
-            help='security level, default: 5'
         )
         parser.add_argument(
             '-D', '--onedir', action='store_true',
@@ -340,7 +328,7 @@ class Commander:
             item = cfg.get(sect, opt, None)
             if not item:
                 continue
-            cfg.get(sect, opt, '\n'.join([
+            cfg.set(sect, opt, '\n'.join([
                 x.repleace('%20%', ' ') for x in item.split()
             ]))
 
@@ -470,7 +458,6 @@ class Commander:
 
         """
         self.check_pyarmor_version(9, 15)
-        logger.debug('build %s', args)
 
         cfg = configparser.ConfigParser(
             empty_lines_in_values=False,
@@ -491,6 +478,7 @@ class Commander:
             with open(ctx.local_config, 'w') as f:
                 cfg.write(f)
 
+        logger.debug('build %s', args)
         domain = PyarmorShell(ctx, domain='project').domain
         project = Project(ctx)
         logger.info('load project ...')
@@ -544,25 +532,6 @@ class Commander:
         m = Pytransform3.init(self.ctx)
         m.pre_build(args)
 
-    def _cmd_gen(self, args):
-        """If build target is std, then call `pyarmor gen`
-
-        It will obfuscate the scripts with `pyarmor_runtime.so`
-
-        Most of obfuscated options are got from config file, not from
-        command line
-
-        Option `--pack` may be still got from command line
-        """
-        from .generate import Builder
-        from .plugin import Plugin
-
-        ctx = self.ctx
-        builder = Builder(ctx)
-        Plugin.install(ctx)
-        builder.process(args)
-        Plugin.post_build(ctx)
-
     def cmd_env(self, ctx, args):
         """Check and change pyarmor settings
 
@@ -572,23 +541,23 @@ class Commander:
 
         Show project src
 
-           pyarmor env -p get src
+           pyarmor env get src
 
         Change project src
 
-           pyarmor env -p set src ../src
+           pyarmor env set src ../src
 
         Append project excludes
 
-           pyarmor env -p push excludes "test*"
+           pyarmor env push excludes "test*"
 
         Remove project excludes
 
-           pyarmor env -p pop excludes "test*"
+           pyarmor env pop excludes "test*"
 
         Clear project excludes
 
-           pyarmor env -p reset excludes
+           pyarmor env reset excludes
 
         """
         logger.debug('env %s', args)
@@ -634,7 +603,7 @@ class Commander:
             shell.save()
 
         else:
-            shell.cmdloop()
+            shell.start()
 
     def cmd_obf(self, ctx, args):
         pass
