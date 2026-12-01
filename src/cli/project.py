@@ -525,7 +525,8 @@ class Project:
     def _get_section_options(self, name):
         section = self._env_options.get(name)
         if section is None:
-            raise RuntimeError('no section "%s" found' % name)
+            logger.debug(f'no env section "{name}"')
+            return {}
         return {
             opt.name: opt.value for opt in section.options
             if opt.value is not None
@@ -941,7 +942,7 @@ class Project:
     def relsrc(self, path):
         return relpath(path, self.src)
 
-    def load(self, domain):
+    def load(self, env):
         """Init project object with dict
 
         It equals:
@@ -952,11 +953,8 @@ class Project:
         dp = joinpath(self.ctx.local_path, 'project')
         os.makedirs(dp, exist_ok=True)
 
-        data = {opt.name: opt.value for opt in domain.options}
-        self._env_sections = {
-            sect.name: sect for sect in domain.get_sections()
-        }
-        self._env_sections['project'] = data
+        self._env_sections = env
+        data = env['project']
 
         src = self.src = data['src']
         name = data.get('name')
