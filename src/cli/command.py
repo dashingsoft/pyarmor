@@ -446,9 +446,13 @@ class Commander:
         self.check_pyarmor_version(9, 15)
 
         domain = PyarmorShell(ctx, domain='project').domain
+        env = {sect.name: sect for sect in domain.sections}
+        opts = {opt.name: opt.value for opt in domain.options}
+        env['project'] = opts
+
         project = Project(ctx)
         logger.info('load project ...')
-        project.load(domain)
+        project.load(env)
         logger.info('load project end')
 
         packer = Packer(project, args.pack, args.output)
@@ -487,8 +491,6 @@ class Commander:
         else:
             logger.info('build target %s ...', args.target)
             self._build(project, args.target, packer.obfpath)
-            if args.target.startswith('std'):
-                self._cmd_gen(args)
             packer.build()
             logger.info('build target %s end', args.target)
 
@@ -571,15 +573,41 @@ class Commander:
         else:
             shell.start()
 
+    def _cmd_obf(self, ctx, inputs, output, pack=None):
+        src = ''
+        env = {
+            'project': {
+                'src': abspath(src),
+                'scripts': [],
+                'modules': [],
+                'pakcages': [],
+                'recursive': 0,
+            },
+            'sections': {}
+        }
+        for path in inputs:
+            pos = 'scripts' if path.endswith('.py') else 'packages'
+            env['project'][pos].append(relpath(path))
+        project = Project(ctx)
+        project.load(env)
+
+        packer = Packer(project, pack, output)
+        packer.analysis()
+
+        target = 'vmc'
+        output = 'dist'
+        self._build(project, target, output)
+        packer.build()
+
     def cmd_obf(self, ctx, args):
-        pass
+        self._cmd_obf(ctx, args.inputs, args.output)
 
     def cmd_pack(self, ctx, args):
-        pass
+        self._cmd_obf(ctx, [args.script], args.output, args.pack)
 
     def cmd_shell(self, ctx, args):
         logger.debug('shell %s', args)
-        PyarmorShell(ctx, domain='project').cmdloop()
+        PyarmorShell(ctx, domain='project').start()
 
     def cmd_auth(self, ctx, args):
         import sys
