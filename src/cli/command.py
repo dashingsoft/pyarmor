@@ -321,17 +321,6 @@ class Commander:
         else:
             parser.print_help()
 
-    def _upgrade_old_project(self, cfg, sect):
-        # Prior to 9.3.2, these old values use '%20%' as ' ' and
-        # joined with ' '
-        for opt in ('scripts', 'modules', 'packages', 'excludes'):
-            item = cfg.get(sect, opt, None)
-            if not item:
-                continue
-            cfg.set(sect, opt, '\n'.join([
-                x.repleace('%20%', ' ') for x in item.split()
-            ]))
-
     def cmd_init(self, ctx, args):
         logger.debug('init %s', args)
 
@@ -362,10 +351,6 @@ class Commander:
 
         if cfg.has_section(sectname):
             logger.info('change project settings')
-            self._check_project_version(cfg, sectname, version)
-            if cfg.getint(sectname, 'version', None) is None:
-                cfg.set(sectname, 'version', version)
-                self._upgrade_old_project(cfg, sectname)
         else:
             cfg.add_section(sectname)
             cfg.set(sectname, 'version', version)
@@ -457,28 +442,9 @@ class Commander:
             pyarmor build --mini
 
         """
+        logger.debug('build %s', args)
         self.check_pyarmor_version(9, 15)
 
-        cfg = configparser.ConfigParser(
-            empty_lines_in_values=False,
-            interpolation=configparser.ExtendedInterpolation(),
-        )
-        cfg.read([ctx.local_config], encoding=ctx.encoding)
-
-        sectname = 'project'
-        if not cfg.has_section(sectname):
-            raise CliError('no project information')
-
-        cfgdata = dict(cfg.items(sectname))
-        logger.debug('project: %s', cfgdata)
-        if cfg.getint(sectname, 'version', None) is None:
-            logger.info('upgrade old project')
-            cfg.set(sectname, 'version', '1')
-            self._upgrade_old_project(cfg, sectname)
-            with open(ctx.local_config, 'w') as f:
-                cfg.write(f)
-
-        logger.debug('build %s', args)
         domain = PyarmorShell(ctx, domain='project').domain
         project = Project(ctx)
         logger.info('load project ...')
