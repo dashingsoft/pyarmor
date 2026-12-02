@@ -394,13 +394,13 @@ https://pyarmor.readthedocs.io/en/stable/reference/man.html
 def main_parser(cmd=None):
     """
     obfuscate scripts by simple way (junior user)
-       obf       Obfuscated scripts (v9)
+       obf       Obfuscated scripts with few options
        pack      Like `obf`, but pack them to one bundle
 
     generate latest Pyarmor 9 obfuscated scripts
-       init      Create a project to manage scripts and modules
+       init      Create project or append project scripts
        build     Obfuscate project scripts, modules and packages
-       env       Get and set v9 build environments
+       env       Get and set project settings
        shell     Start Pyarmor shell to execute v9 commands
 
     generate Pyarmor 8 obfuscated scripts
@@ -427,7 +427,7 @@ def main_parser(cmd=None):
         help='suppress all normal output'
     )
     parser.add_argument(
-        '-d', '--debug', action='store_true',
+        '-d', '--debug', action='count',
         help='enable debug log to `pyarmor.debug.log`'
     )
     parser.add_argument(
@@ -481,7 +481,14 @@ def gen_parser(subparsers):
         epilog=cmd_epilog,
     )
 
-    cparser.add_argument('-O', '--output', metavar='PATH', help='output path')
+    cparser.add_argument(
+        '-O', '--output', metavar='PATH',
+        help='output path'
+    )
+    cparser.add_argument(
+        '-d', '--debug', action='count',
+        help=argparse.SUPPRESS
+    )
 
     group = cparser.add_argument_group(
         'action arguments'
@@ -740,8 +747,13 @@ def reg_parser(subparsers):
         '--buy', action='store_true',
         help='open buy link in default web browser'
     )
+
     cparser.add_argument(
         '-y', '--confirm', action='store_true',
+        help=argparse.SUPPRESS
+    )
+    cparser.add_argument(
+        '-d', '--debug', action='count',
         help=argparse.SUPPRESS
     )
 
@@ -771,19 +783,22 @@ def man_parser(subparsers):
     return cparser
 
 
-def log_settings(ctx, args):
+def log_settings(ctx, args, argv):
     import logging.config
     logging.config.fileConfig(ctx.default_config)
+
+    debug = args.debug or '-d' in argv
 
     if args.silent:
         logger.setLevel(logging.ERROR)
 
-    elif args.debug:
+    elif debug:
         logger.setLevel(logging.DEBUG)
+        logger.handlers[0].setLevel(logging.DEBUG)
         logger.handlers[1].setLevel(logging.DEBUG)
 
     if ctx.cfg.getboolean('builder', 'enable_trace'):
-        level = logging.DEBUG if args.debug else logging.INFO
+        level = logging.DEBUG if debug else logging.INFO
         logging.getLogger('trace').setLevel(level)
 
 
@@ -838,7 +853,7 @@ def main_entry(argv):
     args = parser.parse_args(argv)
 
     ctx = cmd.ctx = Context(*get_home_paths(args))
-    log_settings(ctx, args)
+    log_settings(ctx, args, argv)
 
     x, y = sys.version_info[:2]
     if not (x == 3 and y > 6 and y < 16):
@@ -852,7 +867,7 @@ def main_entry(argv):
         parser.exit()
 
     if args.interactive:
-        return PyarmorShell(ctx).cmdloop()
+        return PyarmorShell(ctx).start()
 
     logger.info('Python %d.%d.%d', *sys.version_info[:3])
     logger.info('Pyarmor %s', ctx.version_info())
