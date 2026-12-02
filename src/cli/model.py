@@ -20,6 +20,7 @@
 #  @Create Date: Sun Dec  8 07:36:16 CST 2024
 #
 from textwrap import dedent, shorten
+from os.path import join as joinpath, abspath
 
 
 class Item:
@@ -54,12 +55,28 @@ class Option:
     def __init__(self, name, parent=None, **kwargs):
         self.name = name
         self.parent = parent
-        self.kwargs = kwargs
+        self._props = kwargs
         self._value = None
 
     @property
     def description(self):
-        return dedent(self.kwargs.get('description', ''))
+        return dedent(self._props.get('description', ''))
+
+    @property
+    def readonly(self):
+        return self._props.get('readonly')
+
+    @property
+    def level(self):
+        """int: option importance.
+
+        0: necessary
+        1: common, for junior
+        2: advanced, for senior
+        3: special case, for professional
+        4: internal, for developer
+        """
+        return self._props.get('level')
 
     @property
     def value(self):
@@ -90,7 +107,7 @@ class Option:
             self.reset()
 
     def default_value(self, raw=False):
-        value = self.kwargs.get('value')
+        value = self._props.get('value')
         if value is not None:
             data = str(value)
             self.check(data)
@@ -169,7 +186,7 @@ class EnumOption(Option):
 
     @property
     def choices(self):
-        return self.kwargs.get('choices', [])
+        return self._props.get('choices', [])
 
     def check(self, data: str):
         rlist = self.choices
@@ -199,7 +216,7 @@ class ListOption(Option):
     def __init__(self, name, cls, parent=None, **kwargs):
         self.name = name
         self.parent = parent
-        self.kwargs = kwargs
+        self._props = kwargs
         self.sep = kwargs.get(
             'sep',
             ' ' if isinstance(cls, (NameOption, EnumOption)) else
@@ -249,7 +266,7 @@ class ListOption(Option):
             self.reset()
 
     def default_value(self, raw=False):
-        value = self.kwargs.get('value')
+        value = self._props.get('value')
         if value is not None:
             data = str(value)
             result = self.normalize(data)
@@ -257,10 +274,11 @@ class ListOption(Option):
 
     def get(self):
         """str: return raw data for this option."""
-        value = self.value
+        value = super().get()
         if value is not None:
             sep = self.sep
-            return ('\n' if sep is None else sep).join(value)
+            return (value if sep is None else
+                    sep.join(value.splitlines()))
 
     def push(self, data: str):
         if self._value:
@@ -300,6 +318,34 @@ class PathOption(TextOption):
 
         path@pkg.module
     """
+
+    @property
+    def alias(self):
+        """str: default value is base name of path."""
+        data = self._value
+        if isinstance(data, str):
+            n = data.rfind('@')
+            if n != -1:
+                return data[n:]
+
+    @property
+    def basepath(self):
+        refopt = getattr(self, 'refopt', None)
+        if refopt is None:
+            rname = self._props.get('relative')
+            refopt = self.parent.find(rname) if rname else False
+            self.refopt = refopt
+        return refopt.value if refopt else abspath('')
+
+    def normalize(self, data):
+        """str: always absolute path."""
+        assert isinstance(data, str)
+        return joinpath(self.basepath, data.rsplit('@', 1)[0])
+
+    def get(self):
+        data = super().get()
+        if data:
+            return data.split('@', 1)[0]
 
 
 class PatternOption(TextOption):
@@ -344,6 +390,118 @@ class RftAttrFilter(TextOption):
       *.a: same as "a"
     """
 
+
+project_src_desc = """
+section:   project
+option:    src
+type:      Path
+readonly:  1
+
+`src` 路径是相对于工程配置文件的相对路径
+
+工程中的脚本，模块和包等的路径都是相对于 `src` 路径
+
+命令行中的路径都是相对于当前路径
+
+设置 `src`
+pyarmor init -s <path>
+
+不允许修改 `src` ，只能重置 `src`
+
+重置 `src` ，会清除工程文件依赖 src 的所有选项值
+pyarmor init -C -s <path>
+
+工程的可移动性，如果所有工程脚本都在当前目录下面，那么可以移动整个工程
+到其他位置，工程配置依旧有效
+
+"""
+
+project_scripts_desc = """
+section:   project
+option:    scripts
+type:      List(Path)
+
+设置工程的所有脚本
+
+这里设置的脚本都假定不会被其他任何工程文件导入
+
+在自动打包模式中，这里的每一个脚本会分别被转换成为一个可执行文件
+
+脚本不支持通配符
+
+设置工程脚本
+
+  pyarmor init -e <script> -e <script> ...
+  pyarmor env set scripts <script> ...
+
+添加工程脚本
+
+  pyarmor init -e <script> -e <script> ...
+  pyarmor env push scripts <script> ...
+
+删除工程脚本
+
+  pyarmor env pop scripts <script> or <index>
+
+清空工程脚本
+
+  pyarmor env reset scripts
+"""
+
+project_modules_desc = """
+section:   project
+option:    modules
+type:      List(PathPattern)
+
+设备工程模块
+
+模块支持使用 fnmatch 的通配符
+"""
+
+project_packages_desc = """
+section:   project
+option:    packages
+type:      List(Path)
+
+配置包路径，不支持通配符
+
+包的名称默认是最后一级路径名称
+
+支持使用包含 `@` 的后缀指定包的名称，例如
+
+    ./src@pyarmor.cli    => src 路径下面的包名称是 pyarmor.cli
+    lib/pyarmor/cli@3    => 使用 3 级目录作为包名称 lib.pyarmor.cli
+
+"""
+
+project_excludes_desc = """
+section:   project
+option:    excludes
+type:      List(Pattern)
+
+排除工程中的目录和文件，主要用于递归搜索包，展开包含通配符的模块
+
+只有匹配任何一个模式就认为需要排除
+
+模式是 fnmatch 格式的字符串，只匹配文件名称，不匹配目录
+
+如果仅在某一个包中排除，使用包名称前缀模式 pkgname:pattern
+
+使用 : 开始的模式仅用于排除工程源路径下面的文件和目录
+
+例如，常见的排除模式:
+
+    venv
+    __pycache__
+    test*.py
+    joker:data
+    :find.py
+"""
+
+project_recursive_desc = """"""
+
+project_pypaths_desc = """
+"""
 
 rft_rename_attribute_desc = """
 When don't know how to rename attribute
@@ -409,6 +567,8 @@ SECTIONS = {
         OptionModel(
             name='src',
             cls='PathOption',
+            readonly=1,
+            description=project_src_desc,
             examples=[
                 '', '.', 'src', '../src',
                 '/home/jondy/project/src1',
@@ -420,6 +580,8 @@ SECTIONS = {
         OptionModel(
             name='scripts',
             cls='PathOption',
+            relative='..src',
+            description=project_scripts_desc,
             many=True,
             restricts=[
                 'ext should be .py, .pyw',
@@ -431,12 +593,15 @@ SECTIONS = {
         OptionModel(
             name='modules',
             cls='PathOption',
+            relative='..src',
+            description=project_modules_desc,
             many=True,
         ),
 
         OptionModel(
             name='packages',
             cls='PathOption',
+            description=project_packages_desc,
             many=True,
         ),
 
@@ -445,6 +610,7 @@ SECTIONS = {
             name='excludes',
             cls='TextOption',
             sep=', ',
+            description=project_excludes_desc,
             many=True,
             examples=['__pycache__', 'test*']
         ),
@@ -452,11 +618,13 @@ SECTIONS = {
         OptionModel(
             name='recursive',
             cls='BoolOption',
+            description=project_recursive_desc,
             value=0,
         ),
         OptionModel(
-            name='rpaths',
+            name='pypaths',
             cls='PathOption',
+            description=project_pypaths_desc,
             many=True,
         ),
     ],
