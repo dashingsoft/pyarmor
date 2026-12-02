@@ -401,7 +401,6 @@ def main_parser(cmd=None):
        init      Create project or append project scripts
        build     Obfuscate project scripts, modules and packages
        env       Get and set project settings
-       shell     Start Pyarmor shell to execute v9 commands
 
     generate Pyarmor 8 obfuscated scripts
        gen       Obfuscate scripts (v8)
@@ -453,7 +452,6 @@ def main_parser(cmd=None):
         cmd.build_parser(subparsers)
         cmd.obf_parser(subparsers)
         cmd.pack_parser(subparsers)
-        cmd.shell_parser(subparsers)
         cmd.auth_parser(subparsers)
 
     return parser
