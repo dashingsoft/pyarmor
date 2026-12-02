@@ -20,7 +20,7 @@
 #  @Create Date: Sun Dec  8 07:36:16 CST 2024
 #
 from glob import glob
-from textwrap import dedent, shorten
+from textwrap import dedent, shorten, wrap as wraptext
 from os.path import join as joinpath, abspath, relpath
 
 
@@ -134,8 +134,8 @@ class Option:
     def complete(self, prefix):
         return []
 
-    def info_value(self, short=True):
-        value = self.get()
+    def info_value(self, short=True, value=None):
+        value = value if value else self.get()
         default = self._value is None
 
         if value is None:
@@ -145,12 +145,11 @@ class Option:
             return '%-20s= %s' % (self.name, shorten(value, 40))
 
         fmt = '%-10s: %s'
-        fields = [
-            ('section', self.parent.name),
-            ('option', self.name),
-            ('value(*)' if default else 'value', value)
-        ]
-        return '\n'.join([fmt % item for item in fields])
+        return '\n'.join([
+            fmt % ('section', self.parent.name),
+            fmt % ('option', self.name),
+            fmt % ('value(*)' if default else 'value', value)
+        ])
 
     def info(self):
         return self.description
@@ -316,16 +315,18 @@ class ListOption(Option):
             items.remove(data.strip())
             self.value = '\n'.join(items)
 
-    def load(self, filename):
-        with open(filename, encoding='utf-8') as f:
-            self.value = f.read()
-
-    def store(self, filename):
-        with open(filename, 'w', encoding='utf-8') as f:
-            f.write(self.get())
-
     def complete(self, prefix):
         return self._item.complete(prefix)
+
+    def info_value(self, short=True, value=None):
+        value = self.get()
+
+        if value and not short:
+            lines = ['']
+            lines.extend(wraptext(value) if self.sep else [value])
+            value = '\n'.join(lines)
+
+        return super().info_value(short=short, value=value)
 
 
 class PathOption(TextOption):
