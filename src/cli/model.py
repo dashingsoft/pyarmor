@@ -131,7 +131,7 @@ class Option:
     def check(self, data: str):
         """Raise ValueError if not data is invalid."""
 
-    def complete(self, prefix):
+    def complete(self, prefix, remove=False):
         return []
 
     def info_value(self, short=True, value=None):
@@ -177,7 +177,7 @@ class BoolOption(Option):
         self.check(value)
         return int(value)
 
-    def complete(self, prefix):
+    def complete(self, prefix, remove=False):
         return [] if prefix else ('0', '1')
 
 
@@ -202,7 +202,7 @@ class EnumOption(Option):
         if data not in rlist:
             raise ValueError(f'invalid "{data}", not in {rlist}')
 
-    def complete(self, prefix):
+    def complete(self, prefix, remove=False):
         return [x for x in self.choices if x.startswith(prefix)]
 
 
@@ -218,7 +218,7 @@ class EnumIntOption(EnumOption):
         self.check(value)
         return int(value)
 
-    def complete(self, prefix):
+    def complete(self, prefix, remove=False):
         return [] if prefix else [str(x) for x in self.choices]
 
 
@@ -315,17 +315,23 @@ class ListOption(Option):
             items.remove(data.strip())
             self.value = '\n'.join(items)
 
-    def complete(self, prefix):
-        return self._item.complete(prefix)
+    def complete(self, prefix, remove=False):
+        return (
+            self._item.complete(prefix, remove=remove)
+            if not remove else
+            [str(x).strip()
+             for x in self._value.split(self.sep)
+             if str(x).strip().startswith(prefix)]
+            if self.get() is not None else
+            []
+        )
 
     def info_value(self, short=True, value=None):
         value = self.get()
-
         if value and not short:
             lines = ['']
             lines.extend(wraptext(value) if self.sep else [value])
             value = '\n'.join(lines)
-
         return super().info_value(short=short, value=value)
 
 
@@ -370,7 +376,7 @@ class PathOption(TextOption):
         if data:
             return relpath(data.split('@', 1)[0])
 
-    def complete(self, prefix):
+    def complete(self, prefix, remove=False):
         return glob(f'{prefix}*')
 
 
