@@ -404,17 +404,17 @@ class PyarmorShell(cmd.Cmd):
         else:
             self._section = self._domain
 
-    def _check_arg(arg, err):
+    def _check_arg(self, arg, err):
         if not arg:
             raise ValueError(err)
 
-    def _check_arg_2(arg, err):
+    def _check_arg_2(self, arg, err):
         if not arg or arg.find(' ') == -1:
             raise ValueError(err)
 
     def do_get(self, arg):
         """Show option value."""
-        self._check_arg(arg)
+        self._check_arg(arg, 'missing option')
         opt = self.find(arg)
         self._show_option(opt)
 
@@ -515,7 +515,7 @@ class PyarmorShell(cmd.Cmd):
 
     def complete_get(self, text, line, begidx, endidx):
         return [x.name for x in self.get_options(text)]
-    complete_push = complete_pop = complete_get
+    complete_pop = complete_get
 
     def complete_set(self, text, line, begidx, endidx):
         fields = line[:begidx].split()
@@ -523,8 +523,9 @@ class PyarmorShell(cmd.Cmd):
         if n == 1:
             return [x.name for x in self.get_options(text)]
         item = self.find(fields[1])
-        if item and hasattr(item, 'get_choices'):
-            return [str(x) for x in item.get_choices()]
+        if item and hasattr(item, 'complete'):
+            return item.complete(text)
+    complete_push = complete_set
 
     def complete_load(self, text, line, begidx, endidx):
         n = len(line[:begidx].split())
