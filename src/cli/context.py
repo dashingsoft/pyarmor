@@ -790,3 +790,9 @@ class Context(object):
     @property
     def pack_obfpath(self):
         return os.path.join(self.pack_basepath, 'dist')
+
+    #
+    # Get project default path
+    #
+    def project_path(self):
+        return os.path.abspath(os.path.dirname(self.local_config))

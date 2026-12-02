@@ -22,28 +22,38 @@
 import configparser
 import cmd
 import glob
+import json
 import shlex
 
 from .model import SECTIONS, GROUPS
 
 
+def load_configer(filenames, encoding, path):
+    cfg = configparser.ConfigParser(
+        empty_lines_in_values=False,
+        defaults={'project': path},
+        interpolation=configparser.ExtendedInterpolation(),
+    )
+    cfg.read(filenames, encoding=encoding)
+    if not (cfg.defaults().get('project', path) == path):
+        cfg.set(configparser.DEFAULTSECT, 'project', path)
+
+
 class CfgEntity:
     """Store option to cfg file"""
 
-    def __init__(self, cfgfiles, encoding=None):
+    def __init__(self, cfgfiles, encoding=None, **kwargs):
         self._cfgfiles = cfgfiles
         self._reader = None
         self._writer = None
         self._index = -1
         self._encoding = encoding
+        self._cfgdefaults = kwargs
 
     def _load_cfg(self, filenames):
-        cfg = configparser.ConfigParser(
-            empty_lines_in_values=False,
-            interpolation=configparser.ExtendedInterpolation(),
-        )
-        cfg.read(filenames, encoding=self._encoding)
-        return cfg
+        encoding = self._encoding
+        project = self._cfgdefaults.get('project')
+        return load_configer(filenames, encoding, project)
 
     @property
     def cfgfile(self):
@@ -254,6 +264,42 @@ class Group(Section):
         ])
 
 
+def init_domains(ctx, filenames):
+    entity = CfgEntity(
+        filenames,
+        encoding=ctx.encoding,
+        project=ctx.project_path
+    )
+
+    gs = Domain('global')
+    ls = Domain('local')
+    ps = Domain('project', default='project')
+
+    gs.link(entity)
+    ls.link(entity)
+    ps.link(entity)
+
+    sections = 'finder', 'builder', 'runtime', 'pack'
+    [(gs.add_section(x), ls.add_section(x)) for x in sections]
+
+    for domain in (gs, ls):
+        for name in ('filter', 'bcc'):
+            domain.add_group(name, GROUPS[name])
+
+    ps.add_section('rft')
+    ps.add_section('mini')
+    ps.add_section('vmc')
+    ps.add_section('ecc')
+    ps.add_section('pack')
+
+    return entity, {'global': gs, 'local': ls, 'project': ps}
+
+
+def load_project_domain(ctx, filenames):
+    entity, domains = init_domains(ctx, filenames)
+    return domains['project']
+
+
 class PyarmorShell(cmd.Cmd):
     """Pyarmor shell with command completer.
 
@@ -265,40 +311,16 @@ class PyarmorShell(cmd.Cmd):
 
     pattern_alls = '-a', '*', ''
 
-    def __init__(self, ctx, domain='local'):
+    def __init__(self, ctx, domain='project'):
         super().__init__()
         self.ctx = ctx
-        self._entity = CfgEntity([
-            ctx.default_config,
-            ctx.global_config,
-            ctx.local_config
-        ], encoding=ctx.encoding)
-        self._domains = self._init_domains()
+        self._entity, self._domains = init_domains(
+            ctx,
+            [ctx.default_config,
+             ctx.global_config,
+             ctx.local_config]
+        )
         self._domain = self._section = self._domains[domain]
-
-    def _init_domains(self):
-        gs = Domain('global')
-        ls = Domain('local')
-        ps = Domain('project', default='project')
-
-        gs.link(self._entity)
-        ls.link(self._entity)
-        ps.link(self._entity)
-
-        sections = 'finder', 'builder', 'runtime', 'pack'
-        [(gs.add_section(x), ls.add_section(x)) for x in sections]
-
-        for domain in (gs, ls):
-            for name in ('filter', 'bcc'):
-                domain.add_group(name, GROUPS[name])
-
-        ps.add_section('rft')
-        ps.add_section('mini')
-        ps.add_section('vmc')
-        ps.add_section('ecc')
-        ps.add_section('pack')
-
-        return {'global': gs, 'local': ls, 'project': ps}
 
     def start(self):
         # Refer to Python-3.14.0/Lib/pdb.py
@@ -425,7 +447,8 @@ class PyarmorShell(cmd.Cmd):
         ])))
 
     def _show_option(self, opt):
-        self.printf(opt.info_value(short=False))
+        info = opt.info_value(short=False)
+        self.printf(info if info else 'no value for this option')
 
     def do_info(self, arg):
         """List sections, options, and all the values"""
@@ -481,23 +504,27 @@ class PyarmorShell(cmd.Cmd):
 
     def do_load(self, arg):
         """Load option value from file."""
-        self._check_arg_2(arg, 'missing filename')
-        name, value = arg.split(None, 1)
-        opt = self.find(name, silent=False)
-        if opt and hasattr(opt, 'load'):
-            opt.load(value)
-            self._domain.dirty = True
-            self.do_get(opt)
+        self._check_arg(arg, 'missing filename')
+        self._load_project_config(arg)
+        self._domain.dirty = True
 
     def do_store(self, arg):
         """Store option value to file."""
-        self._check_arg_2(arg, 'missing filename')
-        name, value = arg.split(None, 1)
-        opt = self.find(name, silent=False)
-        if opt and hasattr(opt, 'store'):
-            opt.store(value)
-            self._domain.dirty = True
-            self.do_get(name)
+        self._check_arg(arg, 'missing filename')
+        self._store_project_config(arg)
+
+    def _load_project_config(self, filename):
+        with open(filename, encoding='utf-8') as fp:
+            env = json.load(fp)
+
+    def _store_project_config(self, filename):
+        domain = self._domains['project']
+        env = {sect.name: sect for sect in domain.sections}
+        opts = {opt.name: opt.value for opt in domain.options}
+        env[domain.name] = opts
+
+        with open(filename, 'w', encoding='utf-8') as fp:
+            json.dump(env, fp)
 
     def do_build(self, arg):
         """Build project: build target"""
@@ -515,7 +542,7 @@ class PyarmorShell(cmd.Cmd):
 
     def complete_get(self, text, line, begidx, endidx):
         return [x.name for x in self.get_options(text)]
-    complete_pop = complete_get
+    complete_pop = complete_reset = complete_get
 
     def complete_set(self, text, line, begidx, endidx):
         fields = line[:begidx].split()

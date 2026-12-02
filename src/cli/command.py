@@ -20,16 +20,15 @@
 #  @Create Date: Tue Nov 12 16:38:51 CST 2024
 #
 import argparse
-import configparser
 import shlex
 import textwrap
 
 from os import makedirs, remove as rmfile
-from os.path import abspath, exists, join as joinpath, relpath, dirname
+from os.path import abspath, exists, join as joinpath, relpath
 
 from . import logger, CliError
 from .project import Project
-from .shell import PyarmorShell
+from .shell import PyarmorShell, load_project_domain, load_configer
 from .packer import Packer
 
 
@@ -107,7 +106,7 @@ class Commander:
         group.add_argument(
             '-l', '--local', dest='domain', default='project',
             action="store_const", const='local',
-            help=argparse.SUPPRESS,
+            help='enter local domain'
         )
         group.add_argument(
             '-g', '--global', dest='domain', default='project',
@@ -296,13 +295,6 @@ class Commander:
 
         parser.set_defaults(func=self.cmd_pack)
 
-    def shell_parser(self, subparsers):
-        parser = subparsers.add_parser(
-            'shell',
-            formatter_class=argparse.RawTextHelpFormatter,
-        )
-        parser.set_defaults(func=self.cmd_shell)
-
     def auth_parser(self, subparsers):
         parser = subparsers.add_parser(
             'auth',
@@ -342,7 +334,6 @@ class Commander:
         self.build_parser(subparsers)
         self.obf_parser(subparsers)
         self.pack_parser(subparsers)
-        self.shell_parser(subparsers)
 
         return parser
 
@@ -355,13 +346,10 @@ class Commander:
             parser.print_help()
 
     def cmd_init(self, ctx, args):
-        cfgpath = abspath(dirname(ctx.local_config))
-        cfg = configparser.ConfigParser(
-            empty_lines_in_values=False,
-            defaults={'project': cfgpath},
-            interpolation=configparser.ExtendedInterpolation(),
-        )
-        cfg.read([ctx.local_config], encoding=ctx.encoding)
+        encoding = ctx.encoding
+        cfgfile = ctx.local_config
+        propath = ctx.project_path
+        cfg = load_configer([cfgfile], encoding, propath)
 
         sectname = 'project'
         if args.clean:
@@ -372,9 +360,9 @@ class Commander:
             if cfg.has_section('rft'):
                 logger.debug('remove cfg section: rft')
                 cfg.remove_section('rft')
-            propath = joinpath(ctx.local_path, 'project')
+            tempath = joinpath(ctx.local_path, 'project')
             for name in ['rft_autofix.rules']:
-                profile = joinpath(propath, name)
+                profile = joinpath(tempath, name)
                 if exists(profile):
                     logger.debug('remove file: %s', profile)
                     rmfile(profile)
@@ -448,10 +436,12 @@ class Commander:
                 value = relpath(value)
             logger.info('%-20s: %s', key, value)
 
+        # Fix src path
+        relsrc = relpath(src, propath)
+        cfg.set('project', 'src', joinpath('${project}', relsrc))
+
         makedirs(ctx.local_path, exist_ok=True)
-        with open(ctx.local_config, 'w', encoding=ctx.encoding) as f:
-            cfg.set('project', 'src',
-                    joinpath('${project}', relpath(src, cfgpath)))
+        with open(cfgfile, 'w', encoding=encoding) as f:
             cfg.write(f)
         logger.info('project saved')
 
@@ -479,7 +469,7 @@ class Commander:
         """
         self.check_pyarmor_version(9, 15)
 
-        domain = PyarmorShell(ctx, domain='project').domain
+        domain = load_project_domain(ctx, [ctx.local_config])
         env = {sect.name: sect for sect in domain.sections}
         opts = {opt.name: opt.value for opt in domain.options}
         env['project'] = opts
@@ -607,7 +597,7 @@ class Commander:
             shell.start()
 
     def _cmd_obf(self, ctx, inputs, output, pack=None):
-        domain = PyarmorShell(ctx, domain='project').domain
+        domain = load_project_domain(ctx, [ctx.local_config])
         env = {sect.name: sect for sect in domain.sections}
 
         src = ''
@@ -640,9 +630,6 @@ class Commander:
 
     def cmd_pack(self, ctx, args):
         self._cmd_obf(ctx, [args.script], args.output, args.pack)
-
-    def cmd_shell(self, ctx, args):
-        PyarmorShell(ctx, domain='project').start()
 
     def cmd_auth(self, ctx, args):
         import sys
