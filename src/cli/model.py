@@ -19,8 +19,9 @@
 #
 #  @Create Date: Sun Dec  8 07:36:16 CST 2024
 #
+from glob import glob
 from textwrap import dedent, shorten
-from os.path import join as joinpath, abspath
+from os.path import join as joinpath, abspath, relpath
 
 
 class Item:
@@ -99,6 +100,9 @@ class Option:
 
     @value.setter
     def value(self, data: str):
+        if self.readonly:
+            raise ValueError(f'option `{self.name}` is readonly')
+
         if data:
             self.check(data)
             self._value = data
@@ -127,6 +131,9 @@ class Option:
     def check(self, data: str):
         """Raise ValueError if not data is invalid."""
 
+    def complete(self, prefix):
+        return []
+
     def info_value(self, short=True):
         value = self.get()
         default = self._value is None
@@ -141,7 +148,7 @@ class Option:
         fields = [
             ('section', self.parent.name),
             ('option', self.name),
-            ('(value)' if default else 'value', value)
+            ('value(*)' if default else 'value', value)
         ]
         return '\n'.join([fmt % item for item in fields])
 
@@ -171,6 +178,9 @@ class BoolOption(Option):
         self.check(value)
         return int(value)
 
+    def complete(self, prefix):
+        return [] if prefix else ('0', '1')
+
 
 class IntOption(Option):
 
@@ -193,6 +203,9 @@ class EnumOption(Option):
         if data not in rlist:
             raise ValueError(f'invalid "{data}", not in {rlist}')
 
+    def complete(self, prefix):
+        return [x for x in self.choices if x.startswith(prefix)]
+
 
 class EnumIntOption(EnumOption):
 
@@ -205,6 +218,9 @@ class EnumIntOption(EnumOption):
     def normalize(self, value):
         self.check(value)
         return int(value)
+
+    def complete(self, prefix):
+        return [] if prefix else [str(x) for x in self.choices]
 
 
 class TextOption(Option):
@@ -258,6 +274,9 @@ class ListOption(Option):
 
     @value.setter
     def value(self, data: str):
+        if self.readonly:
+            raise ValueError(f'option `{self.name}` is readonly')
+
         if data:
             self.check(data)
             self._value = data
@@ -305,6 +324,9 @@ class ListOption(Option):
         with open(filename, 'w', encoding='utf-8') as f:
             f.write(self.get())
 
+    def complete(self, prefix):
+        return self._item.complete(prefix)
+
 
 class PathOption(TextOption):
     """
@@ -345,7 +367,10 @@ class PathOption(TextOption):
     def get(self):
         data = super().get()
         if data:
-            return data.split('@', 1)[0]
+            return relpath(data.split('@', 1)[0])
+
+    def complete(self, prefix):
+        return glob(f'{prefix}*')
 
 
 class PatternOption(TextOption):
