@@ -25,7 +25,7 @@ import shlex
 import textwrap
 
 from os import makedirs, remove as rmfile
-from os.path import abspath, exists, join as joinpath, relpath
+from os.path import abspath, exists, join as joinpath, relpath, dirname
 
 from . import logger, CliError
 from .project import Project
@@ -40,6 +40,11 @@ class Commander:
             'init',
             aliases=['i'],
             formatter_class=argparse.RawDescriptionHelpFormatter,
+            description='create project or append project scripts',
+        )
+        parser.add_argument(
+            '-d', '--debug', action='count',
+            help=argparse.SUPPRESS
         )
 
         parser.add_argument(
@@ -84,13 +89,17 @@ class Commander:
             'env',
             aliases=['environ', 'e'],
             formatter_class=argparse.RawDescriptionHelpFormatter,
-            description='check and set Pyarmor v9 build environments',
+            description='check and set project settings',
         )
 
         # parser.add_argument(
         #     '-i', '--interactive', action='store_true',
         #     help='enable interactive mode'
         # )
+        parser.add_argument(
+            '-d', '--debug', action='count',
+            help=argparse.SUPPRESS
+        )
 
         group = parser.add_argument_group(
             'select domain (default: project)'
@@ -98,7 +107,7 @@ class Commander:
         group.add_argument(
             '-l', '--local', dest='domain', default='project',
             action="store_const", const='local',
-            help='enter local domain'
+            help=argparse.SUPPRESS,
         )
         group.add_argument(
             '-g', '--global', dest='domain', default='project',
@@ -129,6 +138,10 @@ class Commander:
             formatter_class=argparse.RawTextHelpFormatter,
             description='Obfuscate all the scripts in the project',
             epilog=textwrap.dedent(self.build_parser.__doc__)
+        )
+        parser.add_argument(
+            '-d', '--debug', action='count',
+            help=argparse.SUPPRESS
         )
 
         parser.add_argument(
@@ -232,12 +245,24 @@ class Commander:
             formatter_class=argparse.RawTextHelpFormatter,
         )
         parser.add_argument(
+            '-d', '--debug', action='count',
+            help=argparse.SUPPRESS
+        )
+        parser.add_argument(
+            '-r', '--recursive', action='store_true',
+            help='search scripts in recursive mode'
+        )
+        parser.add_argument(
+            '-c', '--level', action='count', default=0,
+            help='use multiple times to increase security'
+        )
+        parser.add_argument(
             '-O', '--output', metavar='PATH',
             help='output path, default is "dist"'
         )
         parser.add_argument(
-            'inputs', metavar='PATH', nargs='+',
-            help='list scripts or packages to be obfuscated'
+            'inputs', metavar='SCRIPT', nargs='+',
+            help='scripts and packages to be obfuscated'
         )
 
         parser.set_defaults(func=self.cmd_obf)
@@ -246,6 +271,14 @@ class Commander:
         parser = subparsers.add_parser(
             'pack',
             formatter_class=argparse.RawTextHelpFormatter,
+        )
+        parser.add_argument(
+            '-d', '--debug', action='count',
+            help=argparse.SUPPRESS
+        )
+        parser.add_argument(
+            '-c', '--level', action='count', default=0,
+            help='use multiple times to increase security'
         )
         parser.add_argument(
             '-D', '--onedir', action='store_true',
@@ -322,10 +355,10 @@ class Commander:
             parser.print_help()
 
     def cmd_init(self, ctx, args):
-        logger.debug('init %s', args)
-
+        cfgpath = abspath(dirname(ctx.local_config))
         cfg = configparser.ConfigParser(
             empty_lines_in_values=False,
+            defaults={'project': cfgpath},
             interpolation=configparser.ExtendedInterpolation(),
         )
         cfg.read([ctx.local_config], encoding=ctx.encoding)
@@ -417,6 +450,8 @@ class Commander:
 
         makedirs(ctx.local_path, exist_ok=True)
         with open(ctx.local_config, 'w', encoding=ctx.encoding) as f:
+            cfg.set('project', 'src',
+                    joinpath('${project}', relpath(src, cfgpath)))
             cfg.write(f)
         logger.info('project saved')
 
@@ -442,7 +477,6 @@ class Commander:
             pyarmor build --mini
 
         """
-        logger.debug('build %s', args)
         self.check_pyarmor_version(9, 15)
 
         domain = PyarmorShell(ctx, domain='project').domain
@@ -528,7 +562,6 @@ class Commander:
            pyarmor env reset excludes
 
         """
-        logger.debug('env %s', args)
         logger.info('enter domain: %s', args.domain)
         shell = PyarmorShell(ctx, domain=args.domain)
 
@@ -574,6 +607,9 @@ class Commander:
             shell.start()
 
     def _cmd_obf(self, ctx, inputs, output, pack=None):
+        domain = PyarmorShell(ctx, domain='project').domain
+        env = {sect.name: sect for sect in domain.sections}
+
         src = ''
         env = {
             'project': {
@@ -606,7 +642,6 @@ class Commander:
         self._cmd_obf(ctx, [args.script], args.output, args.pack)
 
     def cmd_shell(self, ctx, args):
-        logger.debug('shell %s', args)
         PyarmorShell(ctx, domain='project').start()
 
     def cmd_auth(self, ctx, args):
