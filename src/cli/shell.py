@@ -28,15 +28,15 @@ import shlex
 from .model import SECTIONS, GROUPS
 
 
-def load_configer(filenames, encoding, path):
+def load_configer(filenames, encoding, cfgpath):
     cfg = configparser.ConfigParser(
         empty_lines_in_values=False,
-        defaults={'project': path},
+        defaults={'cfgpath': cfgpath},
         interpolation=configparser.ExtendedInterpolation(),
     )
     cfg.read(filenames, encoding=encoding)
-    if not (cfg.defaults().get('project', path) == path):
-        cfg.set(configparser.DEFAULTSECT, 'project', path)
+    if not (cfg.defaults().get('cfgpath', cfgpath) == cfgpath):
+        cfg.set(configparser.DEFAULTSECT, 'cfgpath', cfgpath)
 
 
 class CfgEntity:
@@ -52,8 +52,8 @@ class CfgEntity:
 
     def _load_cfg(self, filenames):
         encoding = self._encoding
-        project = self._cfgdefaults.get('project')
-        return load_configer(filenames, encoding, project)
+        cfgpath = self._cfgdefaults.get('cfgpath')
+        return load_configer(filenames, encoding, cfgpath)
 
     @property
     def cfgfile(self):
@@ -268,7 +268,7 @@ def init_domains(ctx, filenames):
     entity = CfgEntity(
         filenames,
         encoding=ctx.encoding,
-        project=ctx.project_path
+        cfgpath=ctx.project_cfgpath()
     )
 
     gs = Domain('global')
@@ -505,23 +505,39 @@ class PyarmorShell(cmd.Cmd):
     def do_load(self, arg):
         """Load option value from file."""
         self._check_arg(arg, 'missing filename')
-        self._load_project_config(arg)
+        self._load_json_config(arg)
         self._domain.dirty = True
 
     def do_store(self, arg):
         """Store option value to file."""
         self._check_arg(arg, 'missing filename')
-        self._store_project_config(arg)
+        self._store_json_config(arg)
 
-    def _load_project_config(self, filename):
+    def _load_json_config(self, filename):
         with open(filename, encoding='utf-8') as fp:
             env = json.load(fp)
 
-    def _store_project_config(self, filename):
+        def set_raw(sect, name):
+            data = env.get(name)
+            for opt in sect.options:
+                value = data.get(opt.name, None)
+                if value:
+                    assert isinstance(value, str)
+                    opt.value = value
+
         domain = self._domains['project']
-        env = {sect.name: sect for sect in domain.sections}
-        opts = {opt.name: opt.value for opt in domain.options}
-        env[domain.name] = opts
+        set_raw(domain, 'project')
+        [set_raw(x, x.name) for x in domain.sections]
+
+    def _store_json_config(self, filename):
+        """Store each option raw data to json file."""
+        domain = self._domains['project']
+
+        def get_raw(sect):
+            return {opt.name: opt._value for opt in sect.options}
+
+        env = {x.name: get_raw(x) for x in domain.sections}
+        env['project'] = get_raw(domain)
 
         with open(filename, 'w', encoding='utf-8') as fp:
             json.dump(env, fp)

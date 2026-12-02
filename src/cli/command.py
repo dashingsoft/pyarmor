@@ -348,8 +348,8 @@ class Commander:
     def cmd_init(self, ctx, args):
         encoding = ctx.encoding
         cfgfile = ctx.local_config
-        propath = ctx.project_path
-        cfg = load_configer([cfgfile], encoding, propath)
+        cfgpath = ctx.project_cfgpath()
+        cfg = load_configer([cfgfile], encoding, cfgpath)
 
         sectname = 'project'
         if args.clean:
@@ -360,9 +360,9 @@ class Commander:
             if cfg.has_section('rft'):
                 logger.debug('remove cfg section: rft')
                 cfg.remove_section('rft')
-            tempath = joinpath(ctx.local_path, 'project')
+            proname = None
             for name in ['rft_autofix.rules']:
-                profile = joinpath(tempath, name)
+                profile = joinpath(ctx.project_path(proname), name)
                 if exists(profile):
                     logger.debug('remove file: %s', profile)
                     rmfile(profile)
@@ -437,8 +437,8 @@ class Commander:
             logger.info('%-20s: %s', key, value)
 
         # Fix src path
-        relsrc = relpath(src, propath)
-        cfg.set('project', 'src', joinpath('${project}', relsrc))
+        relsrc = relpath(src, cfgpath)
+        cfg.set('cfgpath', 'src', joinpath('${cfgpath}', relsrc))
 
         makedirs(ctx.local_path, exist_ok=True)
         with open(cfgfile, 'w', encoding=encoding) as f:
@@ -525,7 +525,7 @@ class Commander:
         m.pre_build(args)
 
     def cmd_env(self, ctx, args):
-        """Check and change pyarmor settings
+        """Get and set project settings
 
         Enter interactive mode:
 
@@ -590,9 +590,7 @@ class Commander:
                 else:
                     logger.error('unknown verb "%s"', verb)
                     return
-
             shell.save()
-
         else:
             shell.start()
 
