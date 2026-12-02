@@ -199,6 +199,11 @@ class Section:
     def children(self):
         return self._children
 
+    def find(self, name):
+        for opt in self.options:
+            if name == opt.name:
+                return opt
+
     @property
     def cfgentity(self):
         return self.parent.cfgentity
@@ -250,9 +255,15 @@ class Group(Section):
 
 
 class PyarmorShell(cmd.Cmd):
+    """Pyarmor shell with command completer.
+
+    The completer works since Python 3.13 on MacOS.
+    """
 
     intro = 'Type help or ? to list commands.\n'
     col = 60
+
+    pattern_alls = '-a', '*', ''
 
     def __init__(self, ctx, domain='local'):
         super().__init__()
@@ -289,6 +300,22 @@ class PyarmorShell(cmd.Cmd):
 
         return {'global': gs, 'local': ls, 'project': ps}
 
+    def start(self):
+        # Refer to Python-3.14.0/Lib/pdb.py
+        while True:
+            try:
+                self.cmdloop()
+                break
+            except KeyboardInterrupt:
+                break
+            except Exception as e:
+                self.error(str(e))
+                self.intro = None
+
+    @property
+    def prompt(self):
+        return self.section.title
+
     @property
     def domain(self):
         return self._domain
@@ -297,29 +324,30 @@ class PyarmorShell(cmd.Cmd):
     def section(self):
         return self._section
 
-    @property
-    def prompt(self):
-        return self.section.title
+    def printf(self, *args):
+        print(*args)
+
+    def error(self, msg):
+        print(f'Error: {msg}')
 
     def get_sections(self, name=''):
         obj = self.section
         sects = [x for x in getattr(obj, 'groups', [])]
         sects.extend([x for x in getattr(obj, 'sections', [])])
-        return (sects if name in ('-a', '*', '') else
+        return (sects if name in self.pattern_alls else
                 [x for x in sects if x.name.startswith(name)])
 
     def get_options(self, name=''):
         options = [x for x in self.section.options]
-        return (options if name in ('-a', '*', '') else
+        return (options if name in self.pattern_alls else
                 [x for x in options if x.name.startswith(name)])
 
-    def printf(self, *args):
-        print(*args)
-
-    def find(self, opt):
+    def find(self, opt, silent=False):
         for item in self.section.options:
             if item.name == opt:
                 return item
+        if not silent:
+            raise ValueError(f'no found option "{opt}"')
 
     def save(self):
         self._domain.save()
@@ -370,140 +398,111 @@ class PyarmorShell(cmd.Cmd):
                 self._section = self._section.parent
         elif arg:
             item = self.section.children.get(arg)
-            if item:
-                self._section = item
-            else:
-                self.printf('No item', repr(arg))
+            if not item:
+                raise ValueError(f'no this item "{arg}"')
+            self._section = item
         else:
             self._section = self._domain
 
+    def _check_arg(arg, err):
+        if not arg:
+            raise ValueError(err)
+
+    def _check_arg_2(arg, err):
+        if not arg or arg.find(' ') == -1:
+            raise ValueError(err)
+
     def do_get(self, arg):
-        """Show option value"""
-        options = self.get_options(arg)
-        if not options:
-            self.printf('No found any', repr(arg))
-            return
-        for opt in options:
-            value = opt.get()
-            if value is not None:
-                self.printf('%-20s= %s' % (opt.name, value))
+        """Show option value."""
+        self._check_arg(arg)
+        opt = self.find(arg)
+        self._show_option(opt)
+
+    def _show_section(self, sect):
+        self.do_ls('')
+        self.printf('\n'.join(filter(None, [
+            x.info_value() for x in sect.options
+        ])))
+
+    def _show_option(self, opt):
+        self.printf(opt.info_value(short=False))
 
     def do_info(self, arg):
         """List sections, options, and all the values"""
         if arg == '':
-            self.do_ls('')
-            self.do_get('')
+            self._show_section(self.section)
             return
         item = self.section.children.get(arg)
         if item:
             self.do_cd(arg)
-            self.do_ls('')
-            self.do_get('')
+            self._show_section(self.section)
             self.do_cd('..')
         else:
-            item = self.find(arg)
-            if item:
-                self.printf(item.usage())
-                self.do_get(arg)
-            else:
-                self.printf('No found', arg)
+            opt = self.find(arg)
+            self.printf(opt.info())
 
     def do_set(self, arg):
         """Set option value"""
-        if arg.find(' ') == -1:
-            self.printf('Missing value')
-            return
+        self._check_arg_2(arg, 'missing value for option')
         name, value = arg.split(None, 1)
-        item = self.find(name)
-        if item:
-            c = value[:1]
-            if c in ('"', "'"):
-                value = value.strip(c)
-            try:
-                item.value = value
-                self._domain.dirty = True
-            except ValueError as e:
-                self.printf(str(e))
-        else:
-            self.printf('No found', name)
+        opt = self.find(name)
+        c = value[:1]
+        if c in ('"', "'"):
+            value = value.strip(c)
+        opt.value = value
+        self._domain.dirty = True
 
     def do_reset(self, arg):
         """Reset option in the domain"""
-        if arg in ('', '*'):
-            self.printf('Please specify one option')
-            return
-        item = self.find(arg)
-        if item:
-            item.reset()
-            self._domain.dirty = True
-        else:
-            self.printf('No found', arg)
+        self._check_arg(arg, 'missing option')
+        opt = self.find(arg)
+        opt.reset()
+        self._domain.dirty = True
 
     def do_push(self, arg, silent=False):
         """Append new value to option"""
-        if arg.find(' ') == -1:
-            self.printf('Missing value')
-            return
+        self._check_arg_2(arg, 'missing value')
         name, value = arg.split(None, 1)
-        item = self.find(name)
-        if item:
-            for x in shlex.split(value):
-                try:
-                    item.push(x)
-                except ValueError as e:
-                    self.printf(str(e))
-                    break
-            else:
-                self._domain.dirty = True
-                self.do_get(name)
-        else:
-            self.printf('No found', name)
+        opt = self.find(name)
+        for x in shlex.split(value):
+            opt.push(x)
+        self._domain.dirty = True
+        self.do_get(name)
 
     def do_pop(self, arg):
         """Remove one choice from option"""
-        if arg.find(' ') == -1:
-            self.printf('Missing value')
-            return
+        self._check_arg_2(arg, 'missing value')
         name, value = arg.split(None, 1)
-        item = self.find(name)
-        if item:
-            for x in shlex.split(value):
-                item.pop(x)
-            self._domain.dirty = True
-            self.do_get(name)
-        else:
-            self.printf('No found', name)
+        opt = self.find(name)
+        for x in shlex.split(value):
+            opt.pop(x)
+        self._domain.dirty = True
+        self.do_get(name)
 
     def do_load(self, arg):
         """Load option value from file."""
-        if arg.find(' ') == -1:
-            self.printf('Missing filename')
-            return
+        self._check_arg_2(arg, 'missing filename')
         name, value = arg.split(None, 1)
-        item = self.find(name)
-        if item and hasattr(item, 'load'):
-            item.load(value)
+        opt = self.find(name, silent=False)
+        if opt and hasattr(opt, 'load'):
+            opt.load(value)
             self._domain.dirty = True
-            self.do_get(name)
-        else:
-            self.printf('No found', name)
+            self.do_get(opt)
 
     def do_store(self, arg):
         """Store option value to file."""
-        if arg.find(' ') == -1:
-            self.printf('Missing filename')
-            return
+        self._check_arg_2(arg, 'missing filename')
         name, value = arg.split(None, 1)
-        item = self.find(name)
-        if item and hasattr(item, 'store'):
-            item.store(value)
+        opt = self.find(name, silent=False)
+        if opt and hasattr(opt, 'store'):
+            opt.store(value)
             self._domain.dirty = True
             self.do_get(name)
-        else:
-            self.printf('No found', name)
+
+    def do_build(self, arg):
+        """Build project: build target"""
 
     def complete_use(self, text, line, begidx, endidx):
-        """It works since Python 3.13 on MacOS."""
         return [x for x in self._domains.keys() if x.startswith(text)]
 
     def complete_cd(self, text, line, begidx, endidx):
