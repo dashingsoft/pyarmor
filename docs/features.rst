@@ -347,7 +347,7 @@ vmc
 .. code-block:: python
 
    # Pyarmor VMC 2, requires: pyarmor.mini >= 4.0
-   from pyarmor_vmc import __pyarmor__
+   from pyarmor.mini.pyarmor_mini import __pyarmor__
    __pyarmor__(__name__, b'PYARVMC\x01\x03\r\x00\x00\x00\x00\x00\x00 \x00\x00\x00$\x04...')
 
 ecc
@@ -355,8 +355,8 @@ ecc
 
 .. code-block:: python
 
-   # Pyarmor ECC 2, only for test
-   from pyarmor_ecc import __pyarmor__
+   # Pyarmor ECC 2, requires: pyarmor.mini >= 4.0
+   from pyarmor.mini.pyarmor_mini import __pyarmor__
    __pyarmor__(__name__, b'PYARECC\x02\x03\r\x00\x00 \x00\x00\x00q\x03\x00\x00\xc0\x14...')
 
 rft
