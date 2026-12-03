@@ -19,12 +19,12 @@ Pyarmor is a command-line tool designed for obfuscating Python scripts, binding 
 - Apple Intel and Apple Silicon
 - Supported architectures: x86_64, aarch64, armv7, etc.[^2]
 
-For more information, check out the [Pyarmor Environments][encironments].
-
 [^1]: Some features may be exclusive to Python 3.
 [^2]: Some features may be exclusive to specific architectures.
 
-[encironments]: https://pyarmor.readthedocs.io/en/stable/reference/environments.html
+For more information, check out the [Pyarmor Features][features].
+
+[features]: https://pyarmor.readthedocs.io/en/stable/features.html
 
 ## Quick start
 
@@ -35,15 +35,10 @@ pip install pyarmor
 
 2. **Obfuscate the `foo.py` script**:
 ```shell
-pyarmor gen foo.py
+pyarmor obf foo.py
 ```
 
-This command generates an obfuscated script like this at `dist/foo.py`:
-
-```python
-from pyarmor_runtime import __pyarmor__
-__pyarmor__(__name__, __file__, b'\x28\x83\x20\x58....')
-```
+This command generates an obfuscated script at `dist/foo.py`
 
 3. **Run the obfuscated script**:
 ```shell
@@ -52,7 +47,7 @@ python dist/foo.py
 
 For more information, check out the [getting started tutorial][tutorial].
 
-[tutorial]: https://pyarmor.readthedocs.io/en/stable/tutorial/getting-started.html
+[tutorial]: https://pyarmor.eke.org.cn/docs/en/stable/user/tutorials.html
 
 ## License
 
@@ -62,7 +57,7 @@ Refer to [Pyarmor licenses][licenses] for information on license types, features
 
 Please read the [Pyarmor EULA](LICENSE).
 
-[licenses]: https://pyarmor.readthedocs.io/en/latest/licenses.html
+[licenses]: https://pyarmor.eke.org.cn/learn/en/stable/license.html
 
 ## Getting Help
 
@@ -73,10 +68,6 @@ Please read the [Pyarmor EULA](LICENSE).
 - **If you still can't find the information you need, see [asking questions on GitHub][asking].**
 - **[Report bugs][issues] following the issue template.**
 - **For business and security inquiries, send an email to <pyarmor@163.com>.**
-
-There is also one third-party learn platform
-
-- **[Ask Pyarmor Guru][gurubase], it is a Pyarmor-focused AI to answer your questions** (not made by Pyarmor Team, the answer doesn't stand for Pyarmor Team's opinion)
 
 ## Resources
 
