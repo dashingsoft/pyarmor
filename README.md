@@ -24,7 +24,7 @@ Pyarmor is a command-line tool designed for obfuscating Python scripts, binding 
 
 For more information, check out the [Pyarmor Features][features].
 
-[features]: https://pyarmor.readthedocs.io/en/stable/features.html
+[features]: https://pyarmor.readthedocs.io/en/latest/features.html
 
 ## Quick start
 
@@ -57,7 +57,7 @@ Refer to [Pyarmor licenses][licenses] for information on license types, features
 
 Please read the [Pyarmor EULA](LICENSE).
 
-[licenses]: https://pyarmor.eke.org.cn/learn/en/stable/license.html
+[licenses]: https://pyarmor.readthedocs.io/en/stable/licenses.html
 
 ## Getting Help
 
