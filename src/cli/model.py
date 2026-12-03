@@ -511,7 +511,7 @@ section:   project
 option:    excludes
 type:      List(Pattern)
 
-排除工程中的目录和文件，主要用于递归搜索包，展开包含通配符的模块
+排除工程中的目录和文件，主要应用于递归搜索包中的脚本，以及包含通配符的模块
 
 只有匹配任何一个模式就认为需要排除
 
@@ -530,9 +530,17 @@ type:      List(Pattern)
     :find.py
 """
 
-project_recursive_desc = """"""
+project_recursive_desc = """
+"""
 
 project_pypaths_desc = """
+"""
+
+project_mix_str_desc = """
+默认是混淆长度在 4~200 之间的字符串
+设置为 0 可以禁用混淆功能
+单个整数 n，表示仅混淆长度大于 n 的字符串
+使用 / 开头的字符串，正则表达式，表示混淆匹配的字符串
 """
 
 rft_rename_attribute_desc = """
@@ -658,6 +666,11 @@ SECTIONS = {
             cls='PathOption',
             description=project_pypaths_desc,
             many=True,
+        ),
+        OptionModel(
+            name='mix_str',
+            cls='TextOption',
+            description=project_mix_str_desc,
         ),
     ],
 
