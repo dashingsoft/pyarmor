@@ -9,42 +9,49 @@
 
 .. _publish url: https://pyarmor.readthedocs.io/en/stable/features.html
 
-Features and performances of different obfuscated script types
-==============================================================
+Pyarmor Key Features:
 
-Pyarmor 能够生成 8 种不同类型的加密脚本 (`查看脚本示例`__)
+- Obfuscated scripts remain as standard `.py` files, allowing them to seamlessly replace the original Python scripts in most cases.
+- Irreversible obfuscations ensure the obfuscated scripts can't be restored
+
+.. note:: Pyarmor is NOT anti-debug tool, can't protect memory dump
+
+Pyarmor could generate these obfuscated scripts
 
 .. glossary::
 
     old
-      Pyarmor 7 生成的最早的加密脚本，属于 Pyrmor 加密脚本中的古董
+      Pyarmor 7 earliest obfuscated script
 
     spp
-      Pyarmor 7 使用不可逆加密方式生成的脚本
+      Pyarmor 7 first irreversible obfuscated script
 
     std
-      Pyarmor 8 生成的标准脚本
+      Pyarmor 8 standard obfuscated script
 
     bcc
-      Pyarmor 8 使用不可逆加密方式生成的脚本
+      Pyarmor 8 irreversible obfuscated script
 
     mini
-      Pyarmor 9 生成的高性能加密脚本
+      Pyarmor 9 high performance obfuscated script
 
     vmc
-      Pyarmor 9 生成的增强型加密脚本
+      Pyarmor 9 more security obfuscated script
 
     ecc
-      Pyarmor 9 使用不可逆加密方式生成的高安全性加密脚本
+      Pyarmor 9 highest security obfuscated script
 
     rft
-      Pyarmor 9 通过重命名模块中函数，类，属性和变量等之后生成的脚本
+      Pyarmor 9 Renames functions, methods, classes, variables, and arguments
 
-.. flat-table:: 表-1. 加密脚本类型特征表
+Features and performances of obfuscated scripts
+===============================================
+
+.. flat-table:: Table-1. Features of Obfuscated Scripts
    :header-rows: 2
    :stub-columns: 1
 
-   * - :rspan:`1` 功能特征
+   * - :rspan:`1` Feature
      - :cspan:`1` Pyarmor 7
      - :cspan:`1` Pyarmor 8
      - :cspan:`3` Pyarmor 9
@@ -56,7 +63,7 @@ Pyarmor 能够生成 8 种不同类型的加密脚本 (`查看脚本示例`__)
      - :term:`vmc`
      - :term:`ecc`
      - :term:`rft`
-   * - 安全指数 [#]_
+   * - Security [#]_
      - ✫✫
      - ✫✫✫✫
      - ✫✫✫
@@ -65,7 +72,7 @@ Pyarmor 能够生成 8 种不同类型的加密脚本 (`查看脚本示例`__)
      - ✫✫✫
      - ✫✫✫✫✫
      -
-   * - 运行速度 [#]_
+   * - Performance [#]_
      - ✫✫✫
      - ✫✫✫✫
      - ✫
@@ -74,7 +81,7 @@ Pyarmor 能够生成 8 种不同类型的加密脚本 (`查看脚本示例`__)
      - ✫✫
      - ✫✫✫
      - ✫✫✫✫✫
-   * - 不可逆加密 [#]_
+   * - Irreversible [#]_
      -
      - ✓
      -
@@ -83,36 +90,30 @@ Pyarmor 能够生成 8 种不同类型的加密脚本 (`查看脚本示例`__)
      -
      - ✓
      - ✓
-   * - 扩展模块 [#]_
+   * - Extension [#]_
      - :cspan:`1` _pytransform.so
-     - :cspan:`1` pyarmor.cli.core [#]_
+     - :cspan:`1` pyarmor.cli.core
      - :cspan:`1` pyarmor.mini
-     - 不需要 [#]_
-   * - Python 版本
+     - Not [#]_
+   * - Python
      - :cspan:`1` 2.7, 3.0~3.10
      - :cspan:`1` 3.7~3.15
      - :cspan:`3` 3.9~3.15+
 
-.. [#] 安全指数主要是指破解加密脚本的难度，五星最高
-.. [#] 运行速度是指相互直接的比较，五星最快，:term:`rft` 接近没有加密的脚本
-.. [#] 不可逆加密是指技术上不可能只根据加密脚本恢复成为原来的脚本
-.. [#] 需要扩展模块意味着运行环境必须和 CPython 兼容，并安装预编译的扩展模块
-.. [#] 查看 `PyPI`__ 上面对应的包中的文件可以知道具体支持的平台
-.. [#] 不需要扩展模块意味着可以运行于任何 Python 支持的环境，例如 WASM，Jython 等
+.. [#] Difficult level to restore scripts, more stars more hard
+.. [#] Runtime performance, more star more fast
+.. [#] It can't be restored to original script any more
+.. [#] Check supported platforms for available prebuilt binary extensions
+.. [#] It can run in any Python platform. For example, WASM，Jython etc.
 
-__ https://github.com/dashingsoft/pyarmor/tree/master/docs/assets/
-__ https://pypi.org/
+Runtime performance
+-------------------
 
-性能比较
---------
+Obfuscate test script :file:`queens.py` to different forms, compare the elapse time (in milliseconds) of 1000 run
 
-比较运行 1000 次 不同类型的加密脚本消耗的时间（毫秒）
+Since Python 3.11, Pyarmor 8 :term:`std` is too slow compared with plain script
 
-不同环境，不同设备，不同脚本，不同加密选项等都会影响测试结果，所以数据仅供参考
-
-从 Python 3.11 开始，考虑到 Pyarmor 8 :term:`std` 的运行性能，推荐使用 Pyarmor 9 新型加密脚本
-
-.. flat-table:: 表-2. 加密脚本类型性能表
+.. flat-table:: Table-2. Performance of Obfuscated Script Types
    :header-rows: 2
    :stub-columns: 1
 
@@ -193,31 +194,102 @@ __ https://pypi.org/
      - 18293
      - 12355
 
+Supported platforms
+===================
 
+.. flat-table:: Table-3. Supported Platforms
+   :header-rows: 1
+   :stub-columns: 1
+
+   * - 系统架构
+     - Pyarmor 7 [#]_
+     - Pyarmor 8 [#]_
+     - Pyarmor 9 [#]_
+   * - linux
+     - * x86_64
+       * x86
+       * arm
+       * armv6
+       * armv7
+       * aarch32
+       * aarch64
+       * ppc64
+     - * x86_64
+       * x86
+       * armv7
+       * aarch64
+       * mips32el
+       * mips64el
+       * ppc64le
+       * riscv64
+       * loongarch64
+     - x86_64
+   * - windows
+     - :cspan:`2` x86_64, x86
+   * - darwin
+     - :cspan:`2` x86_64, arm64
+   * - alpine
+     - * x86_64
+       * arm
+       * mips32
+     - * x86_64
+       * aarch64
+       * mips32el
+       * mips64el
+       * ppc64le
+       * riscv64
+     -
+   * - android
+     - * armv7
+       * aarch64
+       * x86_64
+       * x86
+     - * armv7
+       * aarch64
+       * x86_64
+       * x86
+     -
+   * - freebsd
+     - :cspan:`2` x86_64
+   * - centos
+     - x86_64
+     - :cspan:`1`
+   * - cygwin
+     -
+     - x86_64
+     -
+
+.. [#] Refer to `Pyarmor 7 doc`__ for more
+.. [#] Check package `pyarmor.cli.core`__ files for supported Python versions
+.. [#] Check package `pyarmor.mini`__ files for supported Python versions
+
+__ https://pyarmor.readthedocs.io/en/v7.7/platforms.html
+__ https://pypi.org/project/pyarmor.cli.core/#files
+__ https://pypi.org/project/pyarmor.mini/#files
 
 Status of all obfuscated script types
 =====================================
 
-.. flat-table:: 表-3. 加密脚本类型特征表
+.. flat-table:: Table-4. Status of Obfuscated Script Types
    :header-rows: 1
    :stub-columns: 2
 
-   * - :cspan:`1` 脚本类型
-     - 状态 （2027 年）
-     - 备注
+   * - :cspan:`1` Script Type
+     - Status @2027
+     - Remark
    * - :rspan:`1` Pyarmor 7
      - :term:`old`
-     - :rspan:`1` 停止维护
+     - :rspan:`1` End-of-Life
      - :rspan:`1`
    * - :term:`spp`
    * - :rspan:`1` Pyarmor 8
      - :term:`std`
-     - :rspan:`1` 修改存在的问题，不再增加新功能，不支持 Python 3.16+
+     - :rspan:`1` Bugfix and security, no new features, no support Python 3.16+
      - :rspan:`1`
    * - :term:`bcc`
    * - :rspan:`3` Pyarmor 9
      - :term:`mini`
-     - :rspan:`3` 继续更新，支持 Python 3.16+
+     - :rspan:`3` Active, would support Python 3.16+
      - :rspan:`3`
    * - :term:`vmc`
    * - :term:`ecc`
@@ -226,7 +298,7 @@ Status of all obfuscated script types
 .. _Status of Python versions: https://devguide.python.org/versions/
 .. _Python 3.16 PEP: https://peps.python.org/pep-0826/
 
-Obfuscated Scripts Examples
+Obfuscated scripts examples
 ===========================
 
 Plain script :file:`foo.py`
