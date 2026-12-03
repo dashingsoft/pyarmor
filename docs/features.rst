@@ -223,9 +223,11 @@ Supported platforms
        * ppc64le
        * riscv64
        * loongarch64
-     - x86_64
+     - * x86_64
+       * aarch64
    * - windows
-     - :cspan:`2` x86_64, x86
+     - :cspan:`1` x86_64, x86
+     - x86_64
    * - darwin
      - :cspan:`2` x86_64, arm64
    * - alpine
@@ -250,7 +252,8 @@ Supported platforms
        * x86
      -
    * - freebsd
-     - :cspan:`2` x86_64
+     - :cspan:`1` x86_64
+     -
    * - centos
      - x86_64
      - :cspan:`1`
