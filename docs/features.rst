@@ -106,8 +106,8 @@ Features and performances of obfuscated scripts
 .. [#] Check supported platforms for available prebuilt binary extensions
 .. [#] It can run in any Python platform. For example, WASM，Jython etc.
 
-Runtime performance
--------------------
+Performance test data
+---------------------
 
 Obfuscate test script :file:`queens.py` to different forms, compare the elapse time (in milliseconds) of 1000 run
 
