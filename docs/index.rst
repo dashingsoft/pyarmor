@@ -58,6 +58,7 @@ Table of Contents
    part-4
    licenses
    questions
+   features
 
 Indices and tables
 ==================
