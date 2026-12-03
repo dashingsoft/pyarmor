@@ -37,6 +37,7 @@ def load_configer(filenames, encoding, cfgpath):
     cfg.read(filenames, encoding=encoding)
     if not (cfg.defaults().get('cfgpath', cfgpath) == cfgpath):
         cfg.set(configparser.DEFAULTSECT, 'cfgpath', cfgpath)
+    return cfg
 
 
 class CfgEntity:
@@ -352,6 +353,10 @@ class PyarmorShell(cmd.Cmd):
     def error(self, msg):
         print(f'Error: {msg}')
 
+    def default(self, line):
+        return (self.do_exit() if line == 'EOF' else
+                super().default(line))
+
     def get_sections(self, name=''):
         obj = self.section
         sects = [x for x in getattr(obj, 'groups', [])]
@@ -380,7 +385,7 @@ class PyarmorShell(cmd.Cmd):
         self.printf('')
         self.printf('Thank you for using Pyarmor')
         return True
-    do_EOF = do_q = do_exit
+    do_q = do_exit
 
     def do_use(self, arg):
         """Switch domain: global, local, project"""
@@ -414,7 +419,7 @@ class PyarmorShell(cmd.Cmd):
             self.printf('')
 
     def do_cd(self, arg):
-        """Switch to section, .. to parent, blank to top"""
+        "Switch to section `cd <name>`, `cd ..` to parent"
         if arg == '..':
             if self._section is not self._domain:
                 self._section = self._section.parent
@@ -435,7 +440,7 @@ class PyarmorShell(cmd.Cmd):
             raise ValueError(err)
 
     def do_get(self, arg):
-        """Show option value."""
+        """Show option value: `get <name>`"""
         self._check_arg(arg, 'missing option')
         opt = self.find(arg)
         self._show_option(opt)
@@ -451,7 +456,7 @@ class PyarmorShell(cmd.Cmd):
         self.printf(info if info else 'no value for this option')
 
     def do_info(self, arg):
-        """List sections, options, and all the values"""
+        """List sections, options, and their values"""
         if arg == '':
             self._show_section(self.section)
             return
@@ -465,7 +470,7 @@ class PyarmorShell(cmd.Cmd):
             self.printf(opt.info())
 
     def do_set(self, arg):
-        """Set option value"""
+        """Set option value: set <name> <value>"""
         self._check_arg_2(arg, 'missing value for option')
         name, value = arg.split(None, 1)
         opt = self.find(name)
@@ -476,14 +481,14 @@ class PyarmorShell(cmd.Cmd):
         self._domain.dirty = True
 
     def do_reset(self, arg):
-        """Reset option in the domain"""
+        """Clear option value: reset <name>"""
         self._check_arg(arg, 'missing option')
         opt = self.find(arg)
         opt.reset()
         self._domain.dirty = True
 
     def do_push(self, arg, silent=False):
-        """Append new value to option"""
+        """Append one value to list option: push <name> <value>"""
         self._check_arg_2(arg, 'missing value')
         name, value = arg.split(None, 1)
         opt = self.find(name)
@@ -493,7 +498,7 @@ class PyarmorShell(cmd.Cmd):
         self.do_get(name)
 
     def do_pop(self, arg):
-        """Remove one choice from option"""
+        """Remove one item from list option: pop <name> <value>"""
         self._check_arg_2(arg, 'missing value')
         name, value = arg.split(None, 1)
         opt = self.find(name)
@@ -503,13 +508,13 @@ class PyarmorShell(cmd.Cmd):
         self.do_get(name)
 
     def do_load(self, arg):
-        """Load option value from file."""
+        """Load project settings from json file."""
         self._check_arg(arg, 'missing filename')
         self._load_json_config(arg)
         self._domain.dirty = True
 
     def do_store(self, arg):
-        """Store option value to file."""
+        """Store project settings to json file."""
         self._check_arg(arg, 'missing filename')
         self._store_json_config(arg)
 
@@ -542,7 +547,7 @@ class PyarmorShell(cmd.Cmd):
         with open(filename, 'w', encoding='utf-8') as fp:
             json.dump(env, fp)
 
-    def do_build(self, arg):
+    def todo_build(self, arg):
         """Build project: build target"""
 
     def complete_use(self, text, line, begidx, endidx):
@@ -558,7 +563,7 @@ class PyarmorShell(cmd.Cmd):
 
     def complete_get(self, text, line, begidx, endidx):
         return [x.name for x in self.get_options(text)]
-    complete_pop = complete_reset = complete_get
+    complete_reset = complete_get
 
     def complete_set(self, text, line, begidx, endidx):
         fields = line[:begidx].split()
@@ -568,14 +573,20 @@ class PyarmorShell(cmd.Cmd):
         item = self.find(fields[1])
         if item and hasattr(item, 'complete'):
             return item.complete(text)
-    complete_push = complete_set
+    complete_push = complete_pop = complete_set
+
+    def complete_pop(self, text, line, begidx, endidx):
+        fields = line[:begidx].split()
+        n = len(fields)
+        if n == 1:
+            return [x.name for x in self.get_options(text)]
+        item = self.find(fields[1])
+        if item and hasattr(item, 'complete'):
+            return item.complete(text, remove=True)
 
     def complete_load(self, text, line, begidx, endidx):
-        n = len(line[:begidx].split())
-        return ([x.name for x in self.get_options(text)]
-                if n == 1 else
-                glob.glob(f'{text}*') if n == 2
-                else [])
+        if len(line[:begidx].split()) == 1:
+            return glob.glob(f'{text}*')
     complete_store = complete_load
 
 
