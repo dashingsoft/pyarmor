@@ -685,4 +685,4 @@ Upgrade to Pyarmor 9
 
          $ pyarmor reg pyarmor-device-regfile-6000.1.zip
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

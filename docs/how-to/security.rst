@@ -114,4 +114,4 @@ But the main script module level code is never cleared, so moving unnecessary co
 
 Note that for `BCC Mode`, the module level code is not converted to C code, so do not move code to module level if using :option:`--enable-bcc`.
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

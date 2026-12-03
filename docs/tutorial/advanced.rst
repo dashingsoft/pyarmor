@@ -493,4 +493,4 @@ If still need check Pyarmor 7 runtime key in the obfuscated scripts of Pyarmor 9
 
 The idea is still using Pyarmor 7 obfuscated script to verify old runtime key, in Pyarmor 9 obfuscated script check old runtime key by calling Pyarmor 7 obfuscated script indirectly (IPC)
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

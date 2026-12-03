@@ -44,4 +44,4 @@ The outer key also could be stored in a fixed path specified by :envvar:`PYARMOR
     $ cp keylist/pyarmor.rkey /opt/pyarmor/runtime_data/
     $ dist/foo
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

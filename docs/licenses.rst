@@ -375,4 +375,4 @@ Before the value of sales exceed 100 x Pyarmor license fee, Pyarmor trial versio
 
   Pyarmor License is only apply to build machine in which to generate the obfuscated scripts.
 
-.. include:: _common_definitions.txt
+.. include:: assets/_common_definitions.txt

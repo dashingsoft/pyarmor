@@ -449,4 +449,4 @@ Generally they're used with inline marker or in the hook scripts.
        __assert_armored__(hello)
        hello('abc')
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

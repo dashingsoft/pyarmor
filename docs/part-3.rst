@@ -11,4 +11,4 @@ References
    reference/errors
    reference/solutions
 
-.. include:: _common_definitions.txt
+.. include:: assets/_common_definitions.txt

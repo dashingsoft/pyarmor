@@ -58,4 +58,4 @@ It uses :mod:`fnmatch` to match pattern, the matched item is excluded. Here are 
     fnmatch("src/parent/child/__init__.py", "*__pycache__")
     fnmatch("src/parent/child/__init__.py", "*/test.py")
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

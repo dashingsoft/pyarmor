@@ -222,4 +222,4 @@ Finally test it, remove `dist/foo.py` and import the extension module::
 
 It will print `Hello Cython` as expected.
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

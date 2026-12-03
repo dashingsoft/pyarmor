@@ -291,4 +291,4 @@ In order to facilitate comparison, each option is used separately. For example, 
      - Reduce
      - Increase
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

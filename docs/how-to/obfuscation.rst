@@ -75,4 +75,4 @@ It's easy to remove docstring from obfuscated scripts::
 
 The argument optimize specifies the optimization level of the compiler; the default value of -1 selects the optimization level of the interpreter as given by -O options. Explicit levels are 0 (no optimization; __debug__ is true), 1 (asserts are removed, __debug__ is false) or 2 (docstrings are removed too).
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

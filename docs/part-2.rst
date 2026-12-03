@@ -14,4 +14,4 @@
    how-to/ci
    how-to/third-party
 
-.. include:: _common_definitions.txt
+.. include:: assets/_common_definitions.txt

@@ -361,4 +361,4 @@ Darwin Apple Silicon may need codesign if pyarmor or the obfuscated script can't
    - Download the latest package `cygwin-3.5.3-1.tar.xz`
    - Extract `cygcheck.exe` from this file by `tar xJf cygwin-3.5.3-1.tar.xz`
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

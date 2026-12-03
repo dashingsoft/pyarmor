@@ -67,4 +67,4 @@ Indices and tables
 * :ref:`modindex`
 * :ref:`search`
 
-.. include:: _common_definitions.txt
+.. include:: assets/_common_definitions.txt

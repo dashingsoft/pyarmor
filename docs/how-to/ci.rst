@@ -218,4 +218,4 @@ In local device the scripts are obfuscated and are stored into another branch:
 
 In CI/CD pipeline, it need not install Pyarmor, just checkout branch `master-obf`, and work as before.
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

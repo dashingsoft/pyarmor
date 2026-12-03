@@ -306,4 +306,4 @@ How the documentation is organized
 
 Looking for specific information? Try the :ref:`genindex`, or :ref:`the detailed table of contents <mastertoc>`.
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

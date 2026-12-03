@@ -147,4 +147,4 @@ A few known issues
 
 .. seealso:: :ref:`target environments`
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

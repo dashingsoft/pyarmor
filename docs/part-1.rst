@@ -11,4 +11,4 @@
    tutorial/advanced
    tutorial/customization
 
-.. include:: _common_definitions.txt
+.. include:: assets/_common_definitions.txt

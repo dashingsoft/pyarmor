@@ -249,4 +249,4 @@ Actually, both of rulers can combined to one::
     trace.rft            foo:8 (self.task.x->self.pyarmor__1.pyarmor__2)
     trace.rft            foo:9 (self.task.y->self.pyarmor__1.pyarmor__3)
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

@@ -128,4 +128,4 @@ First create script :file:`.pyarmor/hooks/pyarmor_runtime.py`, and do some check
            return False
 
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

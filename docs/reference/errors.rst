@@ -247,4 +247,4 @@ If it works, this problem should be fixed.
 
 If not, please google the solution. It's Windows System issue.
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

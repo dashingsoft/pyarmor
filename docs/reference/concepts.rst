@@ -233,4 +233,4 @@
 .. module:: pyarmor.cli.core.darwin
     :synopsis: It's used for cross-platform obfuscation, only provides all prebuilt extensions `pyarmor_runtime` in Darwin
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

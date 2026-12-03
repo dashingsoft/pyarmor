@@ -243,4 +243,4 @@ Run the following commands to make a clean uninstallation::
    __ https://docs.python-guide.org/starting/install3/win/
 
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

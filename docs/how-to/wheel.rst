@@ -170,4 +170,4 @@ After that, each build only run the following commands::
     $ pyarmor gen --recursive --prefix parent.child src/parent
     $ python -m build --skip-dependency-check --no-isolation
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

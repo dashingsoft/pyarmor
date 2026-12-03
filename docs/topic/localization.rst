@@ -38,4 +38,4 @@ Then search error message table in the :term:`runtime key`, if there is an error
 
 Otherwise return default error message.
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

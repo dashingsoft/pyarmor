@@ -378,4 +378,4 @@ Note that all the other scripts or packages must be list after main script, othe
 
 More information about pack feature, refer to :doc:`../topic/repack`
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

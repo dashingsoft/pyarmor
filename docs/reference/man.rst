@@ -1204,4 +1204,4 @@ Without it, :command:`pyarmor` only recognizes new Pyarmor 8 commands.
 
 This only works for command :command:`pyarmor`.
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt

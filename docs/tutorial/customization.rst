@@ -272,4 +272,4 @@ Check comment::
 
 .. seealso:: :ref:`plugins`
 
-.. include:: ../_common_definitions.txt
+.. include:: ../assets/_common_definitions.txt
