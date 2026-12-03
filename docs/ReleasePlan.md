@@ -114,7 +114,12 @@ Status: developing
 
 Status: not start
 
-- Refine RFT mode to improve performance for big scripts (same as MINI mode)
 - Learning system to help users learning and using Pyarmor
+- Refine RFT mode to improve performance for big scripts
+- Increment building for big project
+- Support Python 3.16 for v9 scripts
+- Improve performance of v9 scripts as possible
+- ECC script building cross-platform (not sure)
+- Support WASM script obfuscation (not sure)
 
 Pyarmor features may be stable in 2027 (not sure)
