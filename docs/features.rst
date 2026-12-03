@@ -99,12 +99,16 @@ Features and performances of obfuscated scripts
      - :cspan:`1` 2.7, 3.0~3.10
      - :cspan:`1` 3.7~3.15
      - :cspan:`3` 3.9~3.15+
+   * - no-gil [#]_
+     - :cspan:`3`
+     - :cspan:`3` ✓
 
 .. [#] Difficult level to restore scripts, more stars more hard
 .. [#] Runtime performance, more star more fast
 .. [#] It can't be restored to original script any more
 .. [#] Check supported platforms for available prebuilt binary extensions
 .. [#] It can run in any Python platform. For example, WASM，Jython etc.
+.. [#] It can run by free-threading Python
 
 Performance test data
 ---------------------
