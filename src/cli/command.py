@@ -153,51 +153,56 @@ class Commander:
         ).add_mutually_exclusive_group()
 
         group.add_argument(
-            '--mini', dest='target', default='mini',
+            '--mini', dest='target', default='vmc',
             action="store_const", const='mini',
             help='generate MINI scripts (high performance)'
         )
         group.add_argument(
-            '--vmc', dest='target', default='mini',
+            '--vmc', dest='target', default='vmc',
             action="store_const", const='vmc',
             help='generate VMC scripts'
         )
         group.add_argument(
-            '--ecc', dest='target', default='mini',
+            '--ecc', dest='target', default='vmc',
             action="store_const", const='ecc',
             help='generate ECC scripts (need C compiler)'
         )
         group.add_argument(
-            '--rft', dest='target', default='mini',
+            '--rft', dest='target', default='vmc',
             action="store_const", const='rft',
             help='only refactor scripts'
         )
 
         group.add_argument(
-            '--mini-rft', dest='target', default='mini',
+            '--mini-rft', dest='target', default='vmc',
             action="store_const", const='mini-rft',
             help='combine --rft and --mini'
         )
         group.add_argument(
-            '--vmc-rft', dest='target', default='mini',
+            '--vmc-rft', dest='target', default='vmc',
             action="store_const", const='vmc-rft',
             help='combine --rft and --vmc'
         )
         group.add_argument(
-            '--ecc-rft', dest='target', default='mini',
+            '--ecc-rft', dest='target', default='vmc',
             action="store_const", const='ecc-rft',
             help='combine --rft and --ecc'
         )
 
         group.add_argument(
-            '--ecc-nogil', dest='target', default='mini',
+            '--ecc-nogil', dest='target', default='vmc',
             action="store_const", const='ecc-nogil',
             help='generate ECC scripts for free threading'
         )
         group.add_argument(
-            '--ecc-rft-nogil', dest='target', default='mini',
+            '--ecc-rft-nogil', dest='target', default='vmc',
             action="store_const", const='ecc-rft-nogil',
             help='combining --rft and --ecc for free threading'
+        )
+        group.add_argument(
+            '--wasm', dest='target', default='vmc',
+            action="store_const", const='wasm',
+            help=argparse.SUPPRESS
         )
 
         group = parser.add_argument_group(
@@ -212,12 +217,12 @@ class Commander:
             'other actions'
         ).add_mutually_exclusive_group()
         group.add_argument(
-            '--list', dest='target', default='mini',
+            '--list', dest='target', default='vmc',
             action="store_const", const='list',
             help='list project scripts, modules and packages'
         )
         group.add_argument(
-            '--types', dest='target', default='mini',
+            '--types', dest='target', default='vmc',
             action="store_const", const='types',
             help=argparse.SUPPRESS
         )
@@ -467,12 +472,14 @@ class Commander:
             pyarmor build --mini
 
         """
-        self.check_pyarmor_version(9, 15)
+        self.check_pyarmor_version(ctx, 9, 15)
 
         domain = load_project_domain(ctx, [ctx.local_config])
         env = {sect.name: sect for sect in domain.sections}
-        opts = {opt.name: opt.value for opt in domain.options}
-        env['project'] = opts
+        env['project'] = {
+            opt.name: opt.value for opt in domain.options
+            if opt.value is not None
+        }
 
         project = Project(ctx)
         logger.info('load project ...')
