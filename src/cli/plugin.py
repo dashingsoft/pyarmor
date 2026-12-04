@@ -332,3 +332,39 @@ class Plugin9:
             str: patched code
         """
         return code
+
+
+class LockPlugin:
+    """Pyarmor v9 lock plugin."""
+
+    @staticmethod
+    def mix_const(value):
+        """Lock important constant in your scripts.
+
+        Lock too many values may reduce the performance
+
+        return True let Pyarmor to mix this value
+        return None do not mix it
+        return List(funcname, mixedvalue) to unlock it by myself
+        """
+
+    @staticmethod
+    def post_script(path, code, **kwargs):
+        """Patch code with extension `pyarmor_lock`.
+
+        For example:
+
+        from pyarmor.mini.pyarmor_mini import __pyarmor__
+        from pyarmor_lock import unlock
+        __pyarmor__(__name__, unlock(data))
+        """
+        from pyarmor_lock import lock
+        return lock(code)
+
+
+class BuildextPlugin:
+    """Pyarmor v9 build script to extension."""
+
+    @staticmethod
+    def post_build(ctx, inputs, outputs, pack):
+        """Call pyarmor.cli.buildext to build extensions."""
