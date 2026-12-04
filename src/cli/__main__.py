@@ -863,7 +863,7 @@ def main_entry(argv):
         parser.exit()
 
     if args.interactive:
-        return PyarmorShell(ctx).start()
+        return PyarmorShell(ctx, domain='global').start()
 
     logger.info('Python %d.%d.%d', *sys.version_info[:3])
     logger.info('Pyarmor %s', ctx.version_info())
