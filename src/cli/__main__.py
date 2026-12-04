@@ -395,7 +395,6 @@ def main_parser(cmd=None):
     """
     obfuscate scripts by simple way (junior user)
        obf       Obfuscated scripts with few options
-       pack      Like `obf`, but pack them to one bundle
 
     generate latest Pyarmor 9 obfuscated scripts
        init      Create project or append project scripts
@@ -451,7 +450,6 @@ def main_parser(cmd=None):
         cmd.init_parser(subparsers)
         cmd.build_parser(subparsers)
         cmd.obf_parser(subparsers)
-        cmd.pack_parser(subparsers)
         cmd.auth_parser(subparsers)
 
     return parser

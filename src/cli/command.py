@@ -257,8 +257,8 @@ class Commander:
             help='search scripts in recursive mode'
         )
         parser.add_argument(
-            '-c', '--level', action='count', default=0,
-            help='use multiple times to increase security'
+            '-s', '--level', action='count', default=0,
+            help='use multiple times to change distribute mode'
         )
         parser.add_argument(
             '-O', '--output', metavar='PATH',
@@ -270,35 +270,6 @@ class Commander:
         )
 
         parser.set_defaults(func=self.cmd_obf)
-
-    def pack_parser(self, subparsers):
-        parser = subparsers.add_parser(
-            'pack',
-            formatter_class=argparse.RawTextHelpFormatter,
-        )
-        parser.add_argument(
-            '-d', '--debug', action='count',
-            help=argparse.SUPPRESS
-        )
-        parser.add_argument(
-            '-c', '--level', action='count', default=0,
-            help='use multiple times to increase security'
-        )
-        parser.add_argument(
-            '-D', '--onedir', action='store_true',
-            help='pack obfuscated scripts to one dir'
-        )
-        parser.add_argument(
-            '-O', '--output', metavar='PATH',
-            help='output path, default is "dist"'
-        )
-
-        parser.add_argument(
-            'script', metavar='SCRIPT', nargs=1,
-            help='list script to be packed'
-        )
-
-        parser.set_defaults(func=self.cmd_pack)
 
     def auth_parser(self, subparsers):
         parser = subparsers.add_parser(
@@ -338,7 +309,6 @@ class Commander:
         self.init_parser(subparsers)
         self.build_parser(subparsers)
         self.obf_parser(subparsers)
-        self.pack_parser(subparsers)
 
         return parser
 
@@ -632,9 +602,6 @@ class Commander:
 
     def cmd_obf(self, ctx, args):
         self._cmd_obf(ctx, args.inputs, args.output)
-
-    def cmd_pack(self, ctx, args):
-        self._cmd_obf(ctx, [args.script], args.output, args.pack)
 
     def cmd_auth(self, ctx, args):
         import sys
