@@ -91,10 +91,6 @@ class Commander:
             description='check and set project settings',
         )
 
-        # parser.add_argument(
-        #     '-i', '--interactive', action='store_true',
-        #     help='enable interactive mode'
-        # )
         parser.add_argument(
             '-d', '--debug', action='count',
             help=argparse.SUPPRESS
@@ -252,13 +248,21 @@ class Commander:
             '-d', '--debug', action='count',
             help=argparse.SUPPRESS
         )
+        # parser.add_argument(
+        #     '-r', '--recursive', action='store_true',
+        #     help='search scripts in recursive mode'
+        # )
         parser.add_argument(
-            '-r', '--recursive', action='store_true',
-            help='search scripts in recursive mode'
+            '-x', '--level', action='count', default=0,
+            help='use multiple times to increase security'
         )
         parser.add_argument(
-            '-s', '--level', action='count', default=0,
-            help='use multiple times to change distribute mode'
+            '-f', '--rft', action='store_true',
+            help='refactor the scripts'
+        )
+        parser.add_argument(
+            '-p', '--project', action='count', default=0,
+            help='use project settings'
         )
         parser.add_argument(
             '-O', '--output', metavar='PATH',
