@@ -67,6 +67,7 @@ import ast
 import glob
 import logging
 import os
+import re
 import tokenize
 
 from collections import namedtuple
@@ -409,7 +410,7 @@ class Project:
 
         self._pack_options = None
         self._plugins = None
-        self._env_sections = None
+        self._buildenv = None
 
         # Log variable name in chain attributes
         #
@@ -895,23 +896,38 @@ class Project:
         for x in self._rft_exclue_module_names:
             yield x
 
+    def _mix_str_plugin(self):
+        mix_str = self._buildenv['project'].get('mix_str')
+        try:
+            opt = int(mix_str)
+        except ValueError:
+            opt = re.compile(mix_str) if mix_str else (4, 200)
+
+        if isinstance(opt, int):
+            def mix_const(s):
+                return isinstance(s, str) and len(s) > opt
+
+        elif isinstance(opt, tuple):
+            def mix_const(s):
+                return isinstance(s, str) and opt[0] < len(s) < opt[1]
+
+        elif opt:
+            def mix_const(s):
+                # Since Python 3.15, opt.prefixmatch instead
+                return isinstance(s, str) and opt.match(s)
+
+        else:
+            mix_const = None
+
+        return mix_const
+
     @property
     def plugins(self):
         """dict: enable plugins for this project."""
 
         if self._plugins is None:
-
-            def mix_const(value):
-                """Return True if need obfuscate this value."""
-                return (isinstance(value, str) and 4 < len(value) < 200
-                        and value[:2] != '__')
-
-            def post_script(filename, code):
-                """Patch code."""
-                return code
-
             self._plugins = {
-                'mix_const': mix_const if self.ctx.mix_str else False,
+                'mix_const': self._mix_str_plugin(),
                 'post_script': False,
             }
 
@@ -953,7 +969,7 @@ class Project:
         dp = joinpath(self.ctx.local_path, 'project')
         os.makedirs(dp, exist_ok=True)
 
-        self._env_sections = env
+        self._buildenv = env
         data = env['project']
 
         src = self.src = data['src']
