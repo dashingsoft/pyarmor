@@ -16,6 +16,9 @@ Pyarmor Key Features:
 
 .. note:: Pyarmor is NOT anti-debug tool, can't protect memory dump
 
+Objuscated Script Types
+=======================
+
 Pyarmor could generate these obfuscated scripts
 
 .. glossary::
@@ -43,6 +46,11 @@ Pyarmor could generate these obfuscated scripts
 
     rft
       Pyarmor 9 Renames functions, methods, classes, variables, and arguments
+
+Combined obfuscated script
+--------------------------
+
+Pyarmor 9 obfuscated scripts could be taken as normal scripts, then obfuscated by Pyarmor 8
 
 Features and performances of obfuscated scripts
 ===============================================
