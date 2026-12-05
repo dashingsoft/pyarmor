@@ -34,12 +34,18 @@ from .packer import Packer
 
 class Commander:
 
+    EPILOG = textwrap.dedent("""
+    Refer to
+    https://pyarmor.eke.org.cn/docs/en/stable/man.html
+    """)
+
     def init_parser(self, subparsers):
         parser = subparsers.add_parser(
             'init',
             aliases=['i'],
             formatter_class=argparse.RawDescriptionHelpFormatter,
-            description='create project or append project scripts',
+            description='Create project or append project scripts',
+            epilog=self.EPILOG,
         )
         parser.add_argument(
             '-d', '--debug', action='count',
@@ -88,7 +94,8 @@ class Commander:
             'env',
             aliases=['environ', 'e'],
             formatter_class=argparse.RawDescriptionHelpFormatter,
-            description='check and set project settings',
+            description='Check and set project settings',
+            epilog=self.EPILOG,
         )
 
         parser.add_argument(
@@ -117,7 +124,7 @@ class Commander:
 
         parser.add_argument(
             'exprs', metavar='VERB', nargs='*',
-            help='change option by info/ls/set/reset/push/pop'
+            help='{info | ls | set | reset | push | pop}'
         )
 
         parser.set_defaults(func=self.cmd_env)
@@ -132,7 +139,7 @@ class Commander:
             aliases=['b'],
             formatter_class=argparse.RawTextHelpFormatter,
             description='Obfuscate all the scripts in the project',
-            epilog=textwrap.dedent(self.build_parser.__doc__)
+            epilog=self.EPILOG,
         )
         parser.add_argument(
             '-d', '--debug', action='count',
@@ -206,7 +213,7 @@ class Commander:
         )
         group.add_argument(
             '--pack',
-            choices=('onefile', 'onedir', 'F', 'D', 'FC', 'DC')
+            choices=('onefile', 'onedir', 'ext', 'F', 'D', 'E')
         )
 
         group = parser.add_argument_group(
@@ -242,7 +249,9 @@ class Commander:
         parser = subparsers.add_parser(
             'obf',
             aliases=['o'],
+            description='Obfuscate scripts',
             formatter_class=argparse.RawTextHelpFormatter,
+            epilog=self.EPILOG,
         )
         parser.add_argument(
             '-d', '--debug', action='count',
@@ -261,7 +270,7 @@ class Commander:
             help='refactor the scripts'
         )
         parser.add_argument(
-            '-p', '--project', action='count', default=0,
+            '-j', '--project', action='count', default=0,
             help='use project settings'
         )
         parser.add_argument(
@@ -275,10 +284,67 @@ class Commander:
 
         parser.set_defaults(func=self.cmd_obf)
 
+    def pack_parser(self, subparsers):
+        parser = subparsers.add_parser(
+            'pack',
+            formatter_class=argparse.RawTextHelpFormatter,
+            description='Obfuscate scripts, then pack to bundle',
+            epilog=self.EPILOG,
+        )
+
+        group = parser.add_argument_group(
+            'pack obfuscated scripts to'
+        ).add_mutually_exclusive_group()
+        group.add_argument(
+            '-D', '--onedir', dest='mode', default='onedir',
+            action="store_const", const='onedir',
+            help='one folder (Default)'
+        )
+        group.add_argument(
+            '-F', '--onefile', dest='mode', default='onedir',
+            action="store_const", const='onefile',
+            help='one executable file'
+        )
+        group.add_argument(
+            '-E', '--ext', dest='mode', default='onedir',
+            action="store_const", const='ext',
+            help='binary extension'
+        )
+
+        parser.add_argument(
+            '-d', '--debug', action='count',
+            help=argparse.SUPPRESS
+        )
+        parser.add_argument(
+            '-x', '--level', action='count', default=0,
+            help='use multiple times to increase security'
+        )
+        parser.add_argument(
+            '-f', '--rft', action='store_true',
+            help='refactor the scripts'
+        )
+        parser.add_argument(
+            '-j', '--project', action='count', default=0,
+            help='use project settings'
+        )
+        parser.add_argument(
+            '-O', '--output', metavar='PATH',
+            help='output path, default is "dist"'
+        )
+
+        parser.add_argument(
+            'script', metavar='SCRIPT', nargs=1,
+            help='list script to be packed'
+        )
+
+        parser.set_defaults(func=self.cmd_pack)
+
     def auth_parser(self, subparsers):
         parser = subparsers.add_parser(
             'auth',
             formatter_class=argparse.RawTextHelpFormatter,
+            description='Start auth server for local dockers',
+            epilog=self.EPILOG,
         )
         parser.add_argument(
             '-b', '--background', action='store_true',
@@ -313,6 +379,7 @@ class Commander:
         self.init_parser(subparsers)
         self.build_parser(subparsers)
         self.obf_parser(subparsers)
+        self.pack_parser(subparsers)
 
         return parser
 
@@ -606,6 +673,9 @@ class Commander:
 
     def cmd_obf(self, ctx, args):
         self._cmd_obf(ctx, args.inputs, args.output)
+
+    def cmd_pack(self, ctx, args):
+        self._cmd_obf(ctx, [args.script], args.output, args.pack)
 
     def cmd_auth(self, ctx, args):
         import sys
