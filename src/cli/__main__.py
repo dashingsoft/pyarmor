@@ -395,6 +395,7 @@ def main_parser(cmd=None):
     """
     obfuscate scripts by simple way (junior user)
        obf       Obfuscated scripts with few options
+       pack      Like `obf`, but pack them to one bundle
 
     generate latest Pyarmor 9 obfuscated scripts
        init      Create project or append project scripts
@@ -450,6 +451,7 @@ def main_parser(cmd=None):
         cmd.init_parser(subparsers)
         cmd.build_parser(subparsers)
         cmd.obf_parser(subparsers)
+        cmd.pack_parser(subparsers)
         cmd.auth_parser(subparsers)
 
     return parser
@@ -623,13 +625,13 @@ def gen_parser(subparsers):
 
 def cfg_parser(subparsers):
     '''
-    show all options:
+    Show all options:
         pyarmor cfg
 
-    show option `OPT` value:
+    Show option `OPT` value:
         pyarmor cfg OPT
 
-    change option value:
+    Change option value:
         pyarmor cfg OPT=VALUE
     '''
     cparser = subparsers.add_parser(
@@ -705,7 +707,7 @@ def reg_parser(subparsers):
         aliases=['register', 'r'],
         formatter_class=argparse.RawDescriptionHelpFormatter,
         description='Register pyarmor or update pyarmor license',
-        epilog=''.join([textwrap.dedent(reg_parser.__doc__), cmd_epilog])
+        epilog=cmd_epilog,
     )
 
     group = cparser.add_argument_group('initial registration options')
