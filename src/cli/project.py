@@ -524,7 +524,7 @@ class Project:
             yield x
 
     def _get_section_options(self, name):
-        section = self._env_options.get(name)
+        section = self._buildenv.get(name)
         if section is None:
             logger.debug(f'no env section "{name}"')
             return {}
@@ -532,6 +532,10 @@ class Project:
             opt.name: opt.value for opt in section.options
             if opt.value is not None
         }
+
+    def opt(self, name, default=None):
+        """Get option in section `project`."""
+        return self._buildenv['project'].get(name, default)
 
     @property
     def std_options(self):
@@ -846,7 +850,7 @@ class Project:
     @property
     def rft_external_types(self):
         """External types manual"""
-        for x in self.rft_options.get('external_types', []):
+        for x in self.rft_opt('external_types', []):
             yield x
 
     @property
@@ -855,7 +859,7 @@ class Project:
         x means append to attrs of rft_external_types
         !x means exclude x from attrs of rft_external_types
         """
-        for x in self.rft_options.get('external_attrs', []):
+        for x in self.rft_opt('external_attrs', []):
             yield x
 
     @property
@@ -864,7 +868,7 @@ class Project:
         if self._rft_include_attrs is None:
             self._rft_include_attrs = set()
             self._rft_include_attrs.update(
-                self.rft_options.get('include_attrs', [])
+                self.rft_opt('include_attrs', [])
             )
         return self._rft_include_attrs
 
@@ -897,19 +901,19 @@ class Project:
             yield x
 
     def _mix_str_plugin(self):
-        mix_str = self._buildenv['project'].get('mix_str')
+        mix_str = self.opt('mix_str')
         try:
             opt = int(mix_str)
         except ValueError:
-            opt = re.compile(mix_str) if mix_str else (4, 200)
+            opt = re.compile(mix_str) if mix_str else None
 
-        if isinstance(opt, int):
+        if opt is None:
             def mix_const(s):
-                return isinstance(s, str) and len(s) > opt
+                return isinstance(s, str) and len(s) > 2
 
-        elif isinstance(opt, tuple):
+        elif isinstance(opt, int):
             def mix_const(s):
-                return isinstance(s, str) and opt[0] < len(s) < opt[1]
+                return isinstance(s, str) and 2 < len(s) < opt
 
         elif opt:
             def mix_const(s):
