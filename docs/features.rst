@@ -2,22 +2,17 @@
  Features
 ==========
 
-Key Features:
+.. _publish url: https://pyarmor.readthedocs.io/en/stable/features.html
+
+Pyarmor Key Features:
 
 - Obfuscated scripts remain as standard `.py` files, allowing them to seamlessly replace the original Python scripts in most cases.
 - Irreversible obfuscations ensure the obfuscated scripts can't be restored
 
-.. note:: Pyarmor is NOT anti-debug tool, can't protect memory dump
+Pyarmor could generate many kinds of obfuscated scripts for various scenarios.
 
-.. contents:: Content
-   :depth: 2
-   :local:
-   :backlinks: top
-
-Objuscated script types
+Obfuscated script types
 =======================
-
-Pyarmor could generate these obfuscated scripts
 
 .. glossary::
 
@@ -50,8 +45,8 @@ Combination obfuscated scripts
 
 Pyarmor 9 obfuscated scripts could be taken as normal scripts, then obfuscated by Pyarmor 8
 
-Comparison different obfuscated scripts
-=======================================
+Comparison obfuscated scripts
+=============================
 
 .. flat-table:: Table-1. Features of Obfuscated Scripts
    :header-rows: 2
