@@ -2,6 +2,8 @@
  License Types
 ===============
 
+.. seealso:: :doc:`licguide`
+
 .. contents:: Contents
    :depth: 2
    :local:
@@ -9,7 +11,7 @@
 
 .. highlight:: console
 
-This documentation is only apply to Pyarmor_ 8.0 plus, also refer to :ref:`licguide`
+This documentation is only apply to Pyarmor_ 8.0 plus.
 
 Pyarmor is published in `PyPI`_, free trial version never expires. Try it by the following commands::
 
