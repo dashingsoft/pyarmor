@@ -2,124 +2,123 @@
  License Guide
 ===============
 
-Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
+.. seealso:: :doc:`licenses` :doc:`How to register <how-to/register>`
 
-如果一个许可证无法满足构建环境的需求，基本解决方案是购买两个许可证组合使用
+.. contents:: Content
+   :depth: 2
+   :local:
+   :backlinks: top
 
-.. flat-table:: Table-1. 不同许可证适用的构建环境
+Pyarmor provides 4 license types for various build environments
+
+.. flat-table:: Table-1. Pyarmor License with Build Environments
    :header-rows: 1
    :stub-columns: 1
    :class: flat-table
 
    * -
-     - 试用版
-     - 基础版
-     - 专家版
-     - 集团版
-     - 管线版
-   * - :term:`基本受限功能`
+     - Trail
+     - Basic
+     - Pro
+     - Group
+     - CI
+   * - :term:`Basic Locked Features`
      - 🚫
-     - :cspan:`3` 可用
-   * - :term:`高级受限功能`
+     - :cspan:`3` 🔑🔑
+   * - :term:`Adv. Locked Features`
      - :cspan:`1` 🚫
-     - :cspan:`2` 可用
-   * - 需要联网
-     - 否
-     - :cspan:`1` 是
-     - 否
-     - 是
-   * - :term:`稳定型设备`
-     - 无限制
-     - :cspan:`1` < 100 台
-     - < 200 台
+     - :cspan:`2` 🔑
+   * - Internet
+     - offline
+     - :cspan:`1` online
+     - offline
+     - online
+   * - :term:`stable device`
+     - unlimited
+     - :cspan:`1` < 100
+     - < 200
      - 🚫
-   * - :term:`挥发型设备`
-     - :cspan:`1` :rspan:`1` 可用
+   * - :term:`volatile device`
+     - :cspan:`1` :rspan:`1` Yes
      - :rspan:`1` 🚫
      - 🚫
-     - :rspan:`1` 可用
-   * - :term:`本地容器设备`
-     - 可用
-   * - 付费周期
-     - 无费用
-     - :cspan:`2` 一次支付
-     - 每年付费
+     - :rspan:`1` Yes
+   * - :term:`local docker`
+     - Yes
 
-使用指南
-========
+Use guide
+=========
 
-购买许可证
-----------
+Purchase License
+----------------
 
-请阅读 :doc:`licenses` 的许可协议并按照其中的购买链接进行购买
+Refer to :doc:`licenses` to accept Pyarmor EULA and purchase from e-shopping site
 
-注册许可证
-----------
+Register License
+----------------
 
-请根据应用场景，选择相应的注册流程
+Please select the corresponding registration process based on your case
 
-.. flat-table:: 表-2. 各种不同场景注册许可证的流程表
+.. flat-table:: Table-2. Register License in Various Scenarios
    :header-rows: 1
    :stub-columns: 2
    :class: flat-table
 
-   * - :cspan:`1` 构建设备
-     - 基础版
-     - 专家版
-     - 集团版
-     - 管线版
-   * - :rspan:`2` :term:`稳定型设备`
-     - 第一次注册
-     - :rspan:`2` :cspan:`1` :ref:`流程 1 <register-workflow-1>`
-     - :rspan:`2` :ref:`流程 3 <register-workflow-3>`
+   * - :cspan:`1` Build Device
+     - Basic
+     - Pro
+     - Group
+     - CI
+   * - :rspan:`2` :term:`Stable Device`
+     - First register
+     - :rspan:`2` :cspan:`1` :ref:`Workflow 1 <register-workflow-1>`
+     - :rspan:`2` :ref:`Workflow 3 <register-workflow-3>`
      - :rspan:`2` 🚫
-   * - 重装后注册
-   * - 新设备注册
-   * - :rspan:`1` :term:`挥发型设备`
-     - 远程
-     - :rspan:`1` :ref:`流程 2 <register-workflow-2>`
+   * - Register after reinstalled
+   * - Register in new device
+   * - :rspan:`1` :term:`Volatile Device`
+     - Remote
+     - :rspan:`1` :ref:`Workflow 2 <register-workflow-2>`
      - :rspan:`1` 🚫
      - 🚫
-     - :rspan:`1` :ref:`流程 2 <register-workflow-2>`
-   * - :term:`本地容器设备`
-     - :ref:`流程 4 <register-workflow-4>`
+     - :rspan:`1` :ref:`Workflow 2 <register-workflow-2>`
+   * - :term:`Local Docker`
+     - :ref:`Workflow 4 <register-workflow-4>`
 
-续费许可证
-----------
+Renewal License
+---------------
 
-仅管线版需要按照年度续费，其他许可证都是支付一次
+Only CI license is paid each year, all the other license is paid once.
 
-在管线版许可证到期之前一个月，Pyarmor 开发组会发送收费链接到注册邮箱
+One month before CI license expiration, Pyarmor team will send renewal notification to registered email
 
-按照付费链接支付，管线版许可证将在支付时间之后一年之内有效
+Please pay by purchase link in the email, it will be valid for one year after the payment date.
 
-升级 Pyarmor
-------------
+Upgrade Pyarmor
+---------------
 
-只有从低版本升级 Pyarmor 到下列版本，需要升级许可证的 :term:`注册文件` ，其他的都不会影响许可证的使用，无需任何额外操作
+Only upgrade Pyarmor to these versions, it need upgrade :term:`Regfile`
 
 - 8.0
 - 9.0
 - 9.2
 
-如果更新许可证失败，那么就可能需要重新购买许可证
+If could not be updated, it need purchse new license.
 
 .. seealso:: :ref:`upgrade-regfile`
 
-功能流程
-========
-
-.. seealso:: :doc:`how-to/register`
+Use cases
+=========
 
 .. _activate-license:
 
-激活许可证流程
---------------
+Activate License
+----------------
 
-前提条件
+Prerequisites
 
 - 已经购买许可证，并且收到包含激活码的邮件
-- 当前设备需要联网
+- Device connected to internet
 
 操作步骤:
 
@@ -129,18 +128,18 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 
 执行命令 ``pyarmor reg regcode.txt`` 进行激活
 
-成功之后会在本地生成许可证 :term:`注册文件`
+成功之后会在本地生成许可证 :term:`Regfile`
 
 .. _register-workflow-1:
 
-稳定型设备注册流程
-------------------
+Stable device registration
+--------------------------
 
-适用条件
+Prerequisites
 
 - 基础版或者专家版许可证
-- 已经激活许可证，生成 :term:`注册文件`
-- 构建设备是 :term:`稳定型设备` 并且联网
+- 已经激活许可证，生成 :term:`Regfile`
+- 构建设备是 :term:`stable device` 并且联网
 
 直接使用下面的命令注册:
 
@@ -156,18 +155,18 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 
 .. _register-workflow-2:
 
-挥发型设备注册流程
+Volatile device registration
 ------------------
 
-适用条件
+Prerequisites
 
 - 基础版或者管线版许可证
-- 已经请求 :term:`管线注册文件`
-- 构建设备是 :term:`挥发型设备` 并且联网
+- 已经请求 :term:`CI regfile`
+- 构建设备是 :term:`volatile device` 并且联网
 
-如果没有 :term:`管线注册文件` ，请参考 :ref:`request-ci-regfile`
+如果没有 :term:`CI regfile` ，请参考 :ref:`request-ci-regfile`
 
-直接使用下面的命令在挥发型设备进行注册:
+直接使用下面的命令在volatile device进行注册:
 
 .. code-block:: bash
 
@@ -177,14 +176,14 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 
 .. _register-workflow-3:
 
-稳定型设备注册流程（集团版）
+stable device注册流程（集团版）
 ----------------------------
 
-适用条件
+Prerequisites
 
 - 集团版许可证
-- 构建设备是 :term:`稳定型设备`，可以离线，或者在线
-- 已经为该设备申请了相应的 :term:`设备注册文件`
+- 构建设备是 :term:`stable device`，可以离线，或者在线
+- 已经为该设备申请了相应的 :term:`device regfile`
 
 直接在构建设备执行下面的命令注册:
 
@@ -194,10 +193,10 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 
 .. _register-workflow-4:
 
-本地容器设备注册流程（集团版）
+local docker注册流程（集团版）
 ------------------------------
 
-适用条件
+Prerequisites
 
 - Pyarmor 9.3.2+
 - Docker 主机作为离线设备已经注册 Pyarmor 集团版许可证
@@ -227,10 +226,10 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 管线注册文件请求流程
 --------------------
 
-适用条件
+Prerequisites
 
 - 基础版或者管线版许可证
-- 已经激活许可证，生成 :term:`注册文件`
+- 已经激活许可证，生成 :term:`Regfile`
 - 当前设备联网
 
 执行下面的命令请求管线文件:
@@ -239,7 +238,7 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 
    pyarmor reg -C pyarmor-regfile-6000.zip
 
-生成 :term:`管线注册文件`: :file:`pyarmor-ci-6000.zip`
+生成 :term:`CI regfile`: :file:`pyarmor-ci-6000.zip`
 
 管线注册文件有效期最多为一年，过期之后需要重新申请
 
@@ -252,10 +251,10 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 设备注册文件请求流程
 --------------------
 
-适用条件
+Prerequisites
 
 - 集团版许可证
-- 已经激活许可证，生成 :term:`注册文件`
+- 已经激活许可证，生成 :term:`Regfile`
 - 当前设备需要联网，构建设备可以离线，或者在线
 
 如果构建设备可以临时在线，那么使用下面的流程
@@ -289,13 +288,13 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 
 .. _update-dev-regfile:
 
-设备注册文件更新流程
---------------------
+Update device regfile
+---------------------
 
-适用条件
+Prerequisites
 
-- 集团版许可证
-- 该设备已经分配设备编号
+- Device has been registerd with Group license
+- Device has been assigned to one device No.
 
 如果构建设备可以临时在线，直接执行下面的命令进行更新
 
@@ -316,55 +315,52 @@ Pyarmor 共有四种不同类型的许可证，适用于不同的构建环境
 
 .. _upgrade-regfile:
 
-注册文件升级流程
-----------------
+Upgrade :term:`Regfile`
+-----------------------
 
-适用条件
+Prerequisite
 
-- 激活邮件还存在
-- 激活次数没有超过 100 次
+- Activations has not exceeded 100 times
 
-参考 :ref:`activate-license`，重新申请新的 :term:`注册文件` 即可
+Refer to :ref:`activate-license`, request one new :term:`Regfile`
 
-如果许可证服务器返回错误信息，那么可能该许可证无法升级
-
-相关概念
-========
+Definitions
+===========
 
 .. glossary::
 
-   基本受限功能 : 许可证
-       主要是不可加密大脚本，字符串混淆功能的限制
+   Basic Locked Features : License
+       Big script obfuscation, mix string features etc.
 
-   高级受限功能 : 许可证
-       主要是不可逆加密功能的限制，包括 BCC, ECC, RFT 等功能
+   Adv. Locked Features : License
+       Irreversible Obfuscation, anythine related to BCC, ECC, RFT features
 
-   稳定型设备 : 许可证
-       有物理硬盘的设备，核心是硬盘内容不是用完就丢掉的
+   Stable Device : License
+       Devices with physical hard drives, also includes virtual machines, cloud servers, and other devices with fixed hard disk image files
 
-       虚拟机，云服务器等有固定硬盘镜像文件的设备也是稳定型设备
+       The key is hard drive contents aren't volatile, and Machine Id (got by `pyarmor` command) is not changed after reboot
 
-       CI/CD 中使用本地物理设备作为运行器，也是属于稳定型设备
+       In CI/CD pipeline, if the runner is local physical device and match these conditions, it should be stable device, not :term:`volatile device`
 
-   挥发型设备 : 许可证
-       没有物理硬盘的设备，硬盘内容可以全部删除也无关紧要
+   Volatile Device : License
+       Devices without physical hard drives, it doesn't matter to elimate the contents of whold hard drive
 
-       Docker 容器是典型的挥发型设备
+       Docker containers are typical volatile devices
 
-       CI/CD 中用完就释放的虚拟机也属于挥发型设备
+       In the CI/CD pipeline, virtual machines are released after use are also considered volatile devices
 
-   本地容器设备 : 许可证
-       在本地 :term:`稳定型设备` 上运行的 Docker 容器
+   Local Docker : License
+       Docker container in local :term:`stable device`, not in remote server
 
-   注册文件 : 许可证
-       一个压缩文件，其名称一般为 :file:`pyarmor-regfile-NNNN.zip`
+   Regfile : License
+       One zipfile, filename looks like :file:`pyarmor-regfile-NNNN.zip`
 
-   设备注册文件 : 许可证
-       一个压缩文件，其名称一般为 :file:`pyarmor-device-regfile-NNNN.N.zip`
+   Device Regfile : License
+       One zipfile, filename looks like :file:`pyarmor-device-regfile-NNNN.N.zip`
 
-       仅用于集团版许可证，用来在离线设备上注册 Pyarmor
+       Only for Group license to register Pyarmor in device no internet connection
 
-   管线注册文件 : 许可证
-       一个压缩文件，其名称一般为 :file:`pyarmor-ci-NNNN.zip`
+   CI Regfile : License
+       One zipfile, filename looks :file:`pyarmor-ci-NNNN.zip`
 
-       仅适用于管线版和基础版许可证，用来在管线中注册 Pyarmor
+       Only for CI and Basic license to register Pyarmor in CI/CD pipelines
