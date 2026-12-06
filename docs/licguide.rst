@@ -2,7 +2,7 @@
  License Guide
 ===============
 
-.. seealso:: :doc:`licenses` :doc:`How to register <how-to/register>`
+.. seealso:: :doc:`licenses`, :doc:`How to register <how-to/register>`
 
 .. contents:: Content
    :depth: 2
@@ -24,15 +24,15 @@ Pyarmor provides 4 license types for various build environments
      - CI
    * - :term:`Basic Locked Features`
      - 🚫
-     - :cspan:`3` 🔑🔑
+     - :cspan:`3` 🔑
    * - :term:`Adv. Locked Features`
      - :cspan:`1` 🚫
      - :cspan:`2` 🔑
    * - Internet
-     - offline
-     - :cspan:`1` online
-     - offline
-     - online
+     - No
+     - :cspan:`1` Required
+     - No
+     - Required
    * - :term:`stable device`
      - unlimited
      - :cspan:`1` < 100
@@ -71,19 +71,19 @@ Please select the corresponding registration process based on your case
      - CI
    * - :rspan:`2` :term:`Stable Device`
      - First register
-     - :rspan:`2` :cspan:`1` :ref:`Register 1 <register-workflow-1>`
-     - :rspan:`2` :ref:`Register 3 <register-workflow-3>`
+     - :rspan:`2` :cspan:`1` :ref:`Case 1 <register-workflow-1>`
+     - :rspan:`2` :ref:`Case 3 <register-workflow-3>`
      - :rspan:`2` 🚫
    * - Register after reinstalled
    * - Register in new device
    * - :rspan:`1` :term:`Volatile Device`
      - Remote
-     - :rspan:`1` :ref:`Register 2 <register-workflow-2>`
+     - :rspan:`1` :ref:`Case 2 <register-workflow-2>`
      - :rspan:`1` 🚫
      - 🚫
-     - :rspan:`1` :ref:`Register 2 <register-workflow-2>`
+     - :rspan:`1` :ref:`Case 2 <register-workflow-2>`
    * - :term:`Local Docker`
-     - :ref:`Register 4 <register-workflow-4>`
+     - :ref:`Case 4 <register-workflow-4>`
 
 Renewal License
 ---------------
@@ -117,7 +117,7 @@ Activate license
 
 Prerequisites
 
-- Activation email from Pyarmor team
+- Have activation email sent from Pyarmor team after purchase license
 - Device with pyarmor installed
 - Internet
 
