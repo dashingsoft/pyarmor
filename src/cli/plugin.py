@@ -297,8 +297,7 @@ class DarwinUniversalPlugin:
 class Plugin9(Plugin):
     """Plugin prototype for Pyarmor v9."""
 
-    post_script_plugins = []
-    mix_const_plugins = []
+    installed_plugins = {}
 
     @staticmethod
     def check_script_rev(self, code):
@@ -346,23 +345,22 @@ class Plugin9(Plugin):
     def install(ctx, env):
         ctx.Plugin9 = Plugin9
 
-        mix_plugins = []
-        post_plugins = []
+        plugin_names = 'mix_const', 'post_script', 'post_build'
+        plugins = {x: [] for x in plugin_names}
 
         for name in env['project'].get('plugins', '').split():
             if name not in __all__:
                 logger.warning('no plugin "%s" found', name)
                 continue
 
-            logger.debug('install plugin: %s', name)
+            logger.debug('find plugin: %s', name)
             cls = globals().get(name)
-            mix_plugins.append(getattr(cls, 'mix_const', None))
-            post_plugins.append(getattr(cls, 'post_script', None))
+            for x in plugin_names:
+                if hasattr(cls, x):
+                    logger.debug('install %s plugin: %s', x, name)
+                    plugins[x].append(getattr(cls, x))
 
-        Plugin9.post_script_plugins = filter(None, post_plugins)
-        Plugin9.mix_const_plugins = filter(None, mix_plugins)
-
-        if not Plugin9.mix_const_plugins:
+        if not Plugin9.installed_plugins['mix_const']:
             Plugin9.install_biltin_mix_str(env)
 
     @staticmethod
@@ -381,9 +379,9 @@ class Plugin9(Plugin):
         Returns:
             bool: True if this value need to be mixed
         """
-        for plugin in Plugin9.mix_const_plugins:
+        for plugin in Plugin9.installed_plugins['mix_const']:
             logger.debug('call mix_str plugin %s', plugin)
-            if plugin.mix_const(value):
+            if plugin(value):
                 return True
 
     @staticmethod
@@ -403,10 +401,16 @@ class Plugin9(Plugin):
         Return:
             str: patched code
         """
-        for plugin in Plugin9.post_script_plugins:
+        for plugin in Plugin9.installed_plugins['post_script']:
             logger.debug('call post_script plugin %s', plugin)
-            code = plugin.post_script(path, code, **kwargs)
+            code = plugin(path, code, **kwargs)
         return code
+
+    @staticmethod
+    def post_build(ctx, output):
+        for plugin in Plugin9.installed_plugins['post_build']:
+            logger.debug('call post_build plugin %s', plugin)
+            plugin(ctx, None, [output], None)
 
 
 class LockPlugin:
@@ -424,14 +428,6 @@ class LockPlugin:
         """
         from pyarmor_lock import lock
         return lock(code)
-
-
-class BuildextPlugin:
-    """Pyarmor v9 build script to extension."""
-
-    @staticmethod
-    def post_build(ctx, inputs, outputs, pack):
-        """Call pyarmor.cli.buildext to build extensions."""
 
 
 class BootstrapPlugin:
@@ -457,3 +453,22 @@ class BootstrapPlugin:
         """) % miniver
         logger.debug('BoostrapPlugin patch "%s" OK', path)
         return '\n'.join(lines)
+
+
+class BuildextPlugin:
+    """Pyarmor v9 build script to extension."""
+
+    @staticmethod
+    def post_build(ctx, inputs, outputs, pack):
+        """Call pyarmor.cli.buildext to build extensions."""
+        from pyarmor.cli import buildext
+        buildext.logger = logger
+
+        join = os.path.join
+
+        for path in outputs:
+            for root, dirs, files in os.walk(path):
+                for name in files:
+                    if not name.endswith('.py'):
+                        continue
+                    buildext.build_extension(join(root, name))
