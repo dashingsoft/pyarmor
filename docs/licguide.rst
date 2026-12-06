@@ -225,68 +225,71 @@ Steps:
 
 .. _request-ci-regfile:
 
-管线注册文件请求流程
---------------------
+Request CI regfile
+------------------
 
 Prerequisites
 
-- 基础版或者管线版许可证
-- 已经激活许可证，生成 :term:`Regfile`
-- 当前设备联网
+- Basic or CI license
+- :term:`Regfile` (:ref:`activate-license`)
+- Internet
 
-执行下面的命令请求管线文件:
+Steps:
 
 .. code-block:: bash
 
    pyarmor reg -C pyarmor-regfile-6000.zip
 
-生成 :term:`CI regfile`: :file:`pyarmor-ci-6000.zip`
+It will generate one :term:`CI regfile`: :file:`pyarmor-ci-6000.zip`
 
-管线注册文件有效期最多为一年，过期之后需要重新申请
+:term:`CI regfile` will be expired about in 360 days
 
-一个许可证至多可以申请 100 次管线注册文件
+If CI regfile doesn't work, require new one
 
-升级 Pyarmor 到不兼容的版本时候，也需要重新申请
+One license can request <= 100 CI regfiles
 
 .. _request-dev-regfile:
 
-设备注册文件请求流程
---------------------
+Request device regfile
+----------------------
 
 Prerequisites
 
-- 集团版许可证
-- 已经激活许可证，生成 :term:`Regfile`
-- 当前设备需要联网，构建设备可以离线，或者在线
+- Group License
+- :term:`Regfile` (:ref:`activate-license`)
+- :term:`Stable device`
+- Internet or not
 
-如果构建设备可以临时在线，那么使用下面的流程
+Steps:
 
-- 构建设备生成包含设备信息的文件::
+- In build device get device information::
 
-    pyarmor reg -g 1
+      pyarmor reg -g 1
 
-  这会在当前目录下面生成一个文本文件 :file:`pyarmor-group-device.1`
+  It will create one text file :file:`pyarmor-group-device.1`
 
   .. literalinclude:: assets/pyarmor-group-device.1
      :lines: 1-4
 
-- 执行下面的命令::
+- Run this command to request :term:`device regfile`::
 
-    pyarmor reg -m pyarmor-group-device.1 pyarmor-regfile-8000.zip
+      pyarmor reg -m pyarmor-group-device.1 pyarmor-regfile-8000.zip
 
-  许可证服务器会自动分配可用的设备编号，返回设备注册文件 :file:`pyarmor-device-regfile-8000.1.zip`
+  Pyarmor license will assign this device with next available device No.
 
-  只有这一步是需要联网，其他步骤都不需要联网
+  And generate device regfile :file:`pyarmor-device-regfile-8000.1.zip`
 
-  如果构建设备不可以联网，那么只需要把这一步操作移动到可以联网的设备即可
+  This step need internet, if build device could connect to internnet in short time, do everything in it
 
-- 最后执行下面的命令进行注册::
+  Otherwise, copy :file:`pyarmor-group-device.1` to another device to complete this step
 
-    pyarmor reg pyarmor-device-regfile-8000.1.zip
+- Finally in build device register :term:`device regfile`::
 
-设备注册文件有效期一般为一年，到期之后需要更新，参考下面的更新流程
+      pyarmor reg pyarmor-device-regfile-8000.1.zip
 
-升级 Pyarmor 到不兼容的版本，也需要更新
+The :term:`device regfile` will be expired after one year, it need (:ref:`update-dev-regfile)
+
+If upgrade Pyarmor to incompatible version, it also need update :term:`device regfile`
 
 .. _update-dev-regfile:
 
@@ -295,25 +298,25 @@ Update device regfile
 
 Prerequisites
 
-- Device has been registerd with Group license
-- Device has been assigned to one device No.
+- Group license
+- Device has been assigned to one device No. (:ref:`register-workflow-3`)
 
-如果构建设备可以临时在线，直接执行下面的命令进行更新
+If build device could connect to internet, run this command to update::
 
 .. code-block:: bash
 
     pyarmor reg -g 1
     pyarmor reg -m 1 -g 1
 
-设备编号注意和原来的保持一致，否则会报错
+The important thing is using right device No. with ``-g``
 
-如果构建设备不可以在线，则需要拷贝设备文件到可以联网的设备，执行下面的命令进行更新:
+If build device is offline, copy :file:`pyarmor-group-device.1` to other device
+
+Then run this command to update:
 
 .. code-block:: bash
 
     pyarmor reg -g 1 -m pyarmor-group-device.1 pyarmor-regfile-8000.zip
-
-注意必须使用选项 ``-g`` 指定原来的设备编号，否则会重新分配一台新设备
 
 .. _upgrade-regfile:
 
