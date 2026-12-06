@@ -1,20 +1,16 @@
-=================================
- Pyarmor |version| Documentation
-=================================
+==============================
+ Pyarmor 8 User Documentation
+==============================
 
-:Version: |release|
+:Version: Pyarmor |release|
 :Homepage: |Website|
 :Contact: |Contact|
 :Authors: |Author|
 :Copyright: This document has been placed in the public domain.
 
-.. important::
+.. seealso:: `Pyarmor 9 User Documentation`__
 
-   New features introduced by Pyarmor 9.1.0 are also in the `Pyarmor 9 Doc`_
-
-   It includes 3 commands: `pyarmor init`, `pyarmor env`, `pyarmor build`
-
-   And new obfuscated script types: `rft`, `mini`, `vmc`, `ecc`
+__ https://pyarmor.eke.org.cn/docs/en/stable/
 
 How the documentation is organized
 ==================================
