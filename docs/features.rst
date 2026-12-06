@@ -40,13 +40,13 @@ Obfuscated script types
     rft
       Pyarmor 9 Renames functions, methods, classes, variables, and arguments
 
-Combination obfuscated scripts
-==============================
+Combination of obfuscated scripts
+=================================
 
 Pyarmor 9 obfuscated scripts could be taken as normal scripts, then obfuscated by Pyarmor 8
 
-Comparison obfuscated scripts
-=============================
+Comparison of obfuscated scripts
+================================
 
 .. flat-table:: Table-1. Features of Obfuscated Scripts
    :header-rows: 2
