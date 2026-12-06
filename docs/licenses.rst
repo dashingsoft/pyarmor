@@ -9,7 +9,7 @@
 
 .. highlight:: console
 
-This documentation is only apply to Pyarmor_ 8.0 plus.
+This documentation is only apply to Pyarmor_ 8.0 plus, also refer to :ref:`licguide`
 
 Pyarmor is published in `PyPI`_, free trial version never expires. Try it by the following commands::
 
