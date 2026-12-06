@@ -67,7 +67,6 @@ import ast
 import glob
 import logging
 import os
-import re
 import tokenize
 
 from collections import namedtuple
@@ -900,41 +899,15 @@ class Project:
         for x in self._rft_exclue_module_names:
             yield x
 
-    def _mix_str_plugin(self):
-        mix_str = self.opt('mix_str')
-        try:
-            opt = int(mix_str)
-        except ValueError:
-            opt = re.compile(mix_str) if mix_str else None
-
-        if opt is None:
-            def mix_const(s):
-                return isinstance(s, str) and len(s) > 2
-
-        elif isinstance(opt, int):
-            def mix_const(s):
-                return isinstance(s, str) and 2 < len(s) < opt
-
-        elif opt:
-            def mix_const(s):
-                # Since Python 3.15, opt.prefixmatch instead
-                return isinstance(s, str) and opt.match(s)
-
-        else:
-            mix_const = None
-
-        return mix_const
-
     @property
     def plugins(self):
-        """dict: enable plugins for this project."""
-
+        """dict: install plugins for this project."""
         if self._plugins is None:
+            plugin = self.ctx.Plugin9
             self._plugins = {
-                'mix_const': self._mix_str_plugin(),
-                'post_script': False,
+                'mix_const': plugin.mix_const,
+                'post_script': plugin.post_script,
             }
-
         return self._plugins
 
     def get_module(self, qualname):
@@ -969,6 +942,14 @@ class Project:
 
         1. map init data to ProjectItem
         2. map ProjectItem to project files
+
+        Args:
+            env (dict): the key may be
+                - project (dict): required
+                - vmc (dict): optional, vmc options
+                - ecc (dict): optional, ecc options
+                - rft (dict): optional, rft options
+                - pack (dict): optional, pack options
         """
         dp = joinpath(self.ctx.local_path, 'project')
         os.makedirs(dp, exist_ok=True)

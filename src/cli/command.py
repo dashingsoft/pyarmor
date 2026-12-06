@@ -30,6 +30,7 @@ from . import logger, CliError
 from .project import Project
 from .shell import PyarmorShell, load_project_domain, load_configer
 from .packer import Packer
+from .plugin import Plugin9
 
 
 class Commander:
@@ -305,11 +306,11 @@ class Commander:
             action="store_const", const='onefile',
             help='one executable file'
         )
-        group.add_argument(
-            '-E', '--ext', dest='mode', default='onedir',
-            action="store_const", const='ext',
-            help='binary extension'
-        )
+        # group.add_argument(
+        #     '-E', '--ext', dest='mode', default='onedir',
+        #     action="store_const", const='ext',
+        #     help='binary extension'
+        # )
 
         parser.add_argument(
             '-d', '--debug', action='count',
@@ -521,6 +522,7 @@ class Commander:
             opt.name: opt.value for opt in domain.options
             if opt.value is not None
         }
+        Plugin9.install(ctx, env)
 
         project = Project(ctx)
         logger.info('load project ...')
@@ -563,6 +565,7 @@ class Commander:
         else:
             logger.info('build target %s ...', args.target)
             self._build(project, args.target, packer.obfpath)
+            Plugin9.post_build(ctx, args.output)
             packer.build()
             logger.info('build target %s end', args.target)
 
@@ -642,40 +645,54 @@ class Commander:
         else:
             shell.start()
 
-    def _cmd_obf(self, ctx, inputs, output, pack=None):
-        domain = load_project_domain(ctx, [ctx.local_config])
-        env = {sect.name: sect for sect in domain.sections}
+    def _cmd_obf(self, ctx, inputs, args, packmode=None):
+        if args.project:
+            logger.info('use project settings')
+            domain = load_project_domain(ctx, [ctx.local_config])
+            env = {sect.name: sect for sect in domain.sections}
+        else:
+            logger.info('use default settings')
+            src = ''
+            env = {
+                'project': {
+                    'src': abspath(src),
+                    'scripts': [],
+                    'modules': [],
+                    'pakcages': [],
+                    'recursive': 0,
+                    'plugins': ['BootstrapPlugin']
+                },
+                'sections': {},
+            }
+        Plugin9.install(ctx, env)
 
-        src = ''
-        env = {
-            'project': {
-                'src': abspath(src),
-                'scripts': [],
-                'modules': [],
-                'pakcages': [],
-                'recursive': 0,
-            },
-            'sections': {}
-        }
+        target = ('mini' if args.level == 1 else
+                  'ecc' if args.level > 2 else
+                  'vmc')
+        if args.rft:
+            target += '-rft'
+        logger.info('build target: %s', target)
+        output = args.output
+
         for path in inputs:
             pos = 'scripts' if path.endswith('.py') else 'packages'
             env['project'][pos].append(relpath(path))
+
         project = Project(ctx)
         project.load(env)
 
-        packer = Packer(project, pack, output)
+        packer = Packer(project, packmode, output)
         packer.analysis()
 
-        target = 'vmc'
-        output = 'dist'
         self._build(project, target, output)
+        Plugin9.post_build(ctx)
         packer.build()
 
     def cmd_obf(self, ctx, args):
-        self._cmd_obf(ctx, args.inputs, args.output)
+        self._cmd_obf(ctx, args.inputs, args)
 
     def cmd_pack(self, ctx, args):
-        self._cmd_obf(ctx, [args.script], args.output, args.pack)
+        self._cmd_obf(ctx, [args.script], args, pack=args.mode)
 
     def cmd_auth(self, ctx, args):
         import sys
