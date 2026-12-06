@@ -14,7 +14,7 @@ Pyarmor provides 4 license types for various build environments
 .. flat-table:: Table-1. Pyarmor License with Build Environments
    :header-rows: 1
    :stub-columns: 1
-   :class: flat-table
+   :class: wy-text-center
 
    * -
      - Trail
@@ -62,7 +62,7 @@ Please select the corresponding registration process based on your case
 .. flat-table:: Table-2. Register License in Various Scenarios
    :header-rows: 1
    :stub-columns: 2
-   :class: flat-table
+   :class: wy-text-center
 
    * - :cspan:`1` Build Device
      - Basic
@@ -71,19 +71,19 @@ Please select the corresponding registration process based on your case
      - CI
    * - :rspan:`2` :term:`Stable Device`
      - First register
-     - :rspan:`2` :cspan:`1` :ref:`Workflow 1 <register-workflow-1>`
-     - :rspan:`2` :ref:`Workflow 3 <register-workflow-3>`
+     - :rspan:`2` :cspan:`1` :ref:`Register 1 <register-workflow-1>`
+     - :rspan:`2` :ref:`Register 3 <register-workflow-3>`
      - :rspan:`2` 🚫
    * - Register after reinstalled
    * - Register in new device
    * - :rspan:`1` :term:`Volatile Device`
      - Remote
-     - :rspan:`1` :ref:`Workflow 2 <register-workflow-2>`
+     - :rspan:`1` :ref:`Register 2 <register-workflow-2>`
      - :rspan:`1` 🚫
      - 🚫
-     - :rspan:`1` :ref:`Workflow 2 <register-workflow-2>`
+     - :rspan:`1` :ref:`Register 2 <register-workflow-2>`
    * - :term:`Local Docker`
-     - :ref:`Workflow 4 <register-workflow-4>`
+     - :ref:`Register 4 <register-workflow-4>`
 
 Renewal License
 ---------------
@@ -112,23 +112,24 @@ Use cases
 
 .. _activate-license:
 
-Activate License
+Activate license
 ----------------
 
 Prerequisites
 
-- 已经购买许可证，并且收到包含激活码的邮件
-- Device connected to internet
+- Activation email from Pyarmor team
+- Device with pyarmor installed
+- Internet
 
-操作步骤:
+Steps:
 
-保存邮件到任意文本文件，例如 :file:`regcode.txt`
+- Save activation email to any text file. For example :file:`regcode.txt`
 
 .. literalinclude:: assets/regcode.txt
 
-执行命令 ``pyarmor reg regcode.txt`` 进行激活
+- Run command ``pyarmor reg regcode.txt``
 
-成功之后会在本地生成许可证 :term:`Regfile`
+- A :term:`Regfile` will be generated in the current path
 
 .. _register-workflow-1:
 
@@ -137,11 +138,12 @@ Stable device registration
 
 Prerequisites
 
-- 基础版或者专家版许可证
-- 已经激活许可证，生成 :term:`Regfile`
-- 构建设备是 :term:`stable device` 并且联网
+- Basic or Pro License
+- :term:`Regfile` (:ref:`activate-license`)
+- :term:`Stable Device`
+- Internet
 
-直接使用下面的命令注册:
+Step:
 
 .. code-block:: bash
 
@@ -149,43 +151,42 @@ Prerequisites
 
 .. note::
 
-   一台设备注册运行注册命令一次即可
-
-   多次注册在某些情况下可能会被认为是两台构建设备
+   One device run this command once
 
 .. _register-workflow-2:
 
 Volatile device registration
-------------------
+----------------------------
 
 Prerequisites
 
-- 基础版或者管线版许可证
-- 已经请求 :term:`CI regfile`
-- 构建设备是 :term:`volatile device` 并且联网
+- Basic or CI license
+- :term:`Regfile` (:ref:`activate-license`)
+- :term:`CI regfile` (:ref:`request-ci-regfile`)
+- :term:`Volatile Device`
+- Internet
 
-如果没有 :term:`CI regfile` ，请参考 :ref:`request-ci-regfile`
-
-直接使用下面的命令在volatile device进行注册:
+Step:
 
 .. code-block:: bash
 
    pyarmor reg pyarmor-ci-7000.zip
 
-.. note:: 该命令在管线中有使用频次限制，超过使用限额会报错
+.. note:: It has rate limits to run this command
 
 .. _register-workflow-3:
 
-stable device注册流程（集团版）
-----------------------------
+Stable device registration (Group)
+----------------------------------
 
 Prerequisites
 
-- 集团版许可证
-- 构建设备是 :term:`stable device`，可以离线，或者在线
-- 已经为该设备申请了相应的 :term:`device regfile`
+- Group License
+- :term:`Stable Device`
+- :term:`Device Regfile` (:ref:`request-dev-regfile`)
+- Not need internet
 
-直接在构建设备执行下面的命令注册:
+Step:
 
 .. code-block:: bash
 
@@ -193,21 +194,22 @@ Prerequisites
 
 .. _register-workflow-4:
 
-local docker注册流程（集团版）
-------------------------------
+Local docker registration (Group)
+---------------------------------
 
 Prerequisites
 
 - Pyarmor 9.3.2+
-- Docker 主机作为离线设备已经注册 Pyarmor 集团版许可证
+- Docker host is :term:`stable device`
+- Group license (:ref:`register-workflow-3`)
 
-注册流程
+Steps:
 
-- 在 Docker 主机运行下面的命令启动本地许可证服务器::
+- In docker host to start pyarmor auth server in background::
 
     pyarmor auth -b
 
-- 在容器中执行命令 ``pyarmor reg docker`` 直接注册 Pyarmor
+- In docker container run command ``pyarmor reg docker`` to register Pyarmor
 
   .. code-block:: bash
 
@@ -217,7 +219,7 @@ Prerequisites
      root@86b180b28a50:/# pyarmor reg docker
      root@86b180b28a50:/# pyarmor gen foo.py
 
-- 退出本地许可证服务器::
+- In docker host stop auth server::
 
     pyarmor auth stop
 
@@ -320,6 +322,7 @@ Upgrade :term:`Regfile`
 
 Prerequisite
 
+- Activation email
 - Activations has not exceeded 100 times
 
 Refer to :ref:`activate-license`, request one new :term:`Regfile`
