@@ -314,30 +314,19 @@ class Plugin9(Plugin):
 
     @staticmethod
     def install_biltin_mix_str(env):
-        import re
+        opt = env['project'].get('mix_str', '')
+        value = [int(x) for x in opt.split(',')]
+        n1, n2 = ((2, 100) if not value else
+                  (value[0], None) if len(value) == 1 else
+                  value[:2])
 
-        mix_str = env['project'].get('mix_str')
-
-        try:
-            opt = int(mix_str)
-        except ValueError:
-            opt = re.compile(mix_str) if mix_str else None
-
-        if opt is None:
+        if n2 is None:
             def mix_const(s):
-                return isinstance(s, str) and len(s) > 2
-
-        elif isinstance(opt, int):
-            def mix_const(s):
-                return isinstance(s, str) and 2 < len(s) < opt
-
-        elif opt:
-            def mix_const(s):
-                # Since Python 3.15, opt.prefixmatch instead
-                return isinstance(s, str) and opt.match(s)
+                return isinstance(s, str) and len(s) > n1
 
         else:
-            mix_const = None
+            def mix_const(s):
+                return isinstance(s, str) and n1 < len(s) < n2
 
         Plugin9.mix_const = mix_const
 
