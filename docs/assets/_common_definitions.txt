@@ -13,7 +13,7 @@
 .. |Home| replace:: https://github.com/dashingsoft/pyarmor/
 .. |Website| replace:: https://pyarmor.dashingsoft.com/
 .. |Manual| replace:: https://pyarmor.readthedocs.io/
-.. |Author| replace:: Jondy
+.. |Author| replace:: Jondy Zhao
 .. |Contact| replace:: pyarmor@163.com
 
 .. |FAQ| replace:: :doc:`FAQ <questions>`
