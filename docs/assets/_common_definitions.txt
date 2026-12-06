@@ -5,8 +5,8 @@
 .. _Pyarmor 7.x Doc: https://pyarmor.readthedocs.io/en/v7.7/
 .. _Pyarmor EULA: https://github.com/dashingsoft/pyarmor/blob/master/LICENSE
 .. _Pyarmor Shopping Cart: https://jondy.github.io/paypal/index.html
-.. _Pyarmor V9 Man: https://pyarmor.eke.org.cn/docs/en/stable/user/man.html
-.. _Pyarmor V9 Doc: https://pyarmor.eke.org.cn/docs/en/stable/
+.. _Pyarmor 9 Man: https://pyarmor.eke.org.cn/docs/en/stable/user/man.html
+.. _Pyarmor 9 Doc: https://pyarmor.eke.org.cn/docs/en/stable/
 
 .. |pyarmor| replace:: :doc:`pyarmor <man>`
 .. |Pyarmor| replace:: :term:`Pyarmor`

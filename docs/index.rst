@@ -10,7 +10,7 @@
 
 .. important::
 
-   New features introduced by Pyarmor 9.1.0 are also in the `Pyarmor V9 Doc`_
+   New features introduced by Pyarmor 9.1.0 are also in the `Pyarmor 9 Doc`_
 
    It includes 3 commands: `pyarmor init`, `pyarmor env`, `pyarmor build`
 
@@ -57,6 +57,7 @@ Table of Contents
    part-3
    part-4
    licenses
+   licguide
    questions
    features
 
