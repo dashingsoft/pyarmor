@@ -49,8 +49,8 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # General information about the project.
-project = 'Pyarmor'
-copyright = '2018 - 2027 Dashingsoft Corp.'
+project = 'Pyarmor 8'
+copyright = '2018 - 2028 Dashingsoft Corp.'
 author = 'Jondy Zhao'
 
 # The version info for the project you're documenting, acts as replacement for
@@ -58,7 +58,7 @@ author = 'Jondy Zhao'
 # built documents.
 #
 # The short X.Y version.
-version = '9.3'
+# version = '9.3'
 # The full version, including alpha/beta/rc tags.
 release = '9.3.2'
 
