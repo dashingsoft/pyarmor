@@ -3,7 +3,7 @@
 ==============================
 
 :Version: Pyarmor |release|
-:Homepage: |Website|
+:Project: |Home|
 :Contact: |Contact|
 :Authors: |Author|
 :Copyright: This document has been placed in the public domain.
@@ -48,6 +48,7 @@ Table of Contents
    :maxdepth: 3
    :name: mastertoc
 
+   features
    part-1
    part-2
    part-3
@@ -55,7 +56,6 @@ Table of Contents
    licenses
    licguide
    questions
-   features
 
 Indices and tables
 ==================
