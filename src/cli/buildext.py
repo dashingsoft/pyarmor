@@ -48,13 +48,12 @@ import random
 import sys
 
 from string import Template
-from subprocess import check_call, DEVNULL
+from subprocess import check_call
 from sysconfig import get_config_var, get_path, get_platform
 
 from . import logger
 
-C_EXTENSION_HEADER = r'''
-#define PY_SSIZE_T_CLEAN
+C_EXTENSION_HEADER = r'''#define PY_SSIZE_T_CLEAN
 
 #include "Python.h"
 #include <stddef.h>
@@ -96,6 +95,7 @@ main_body(PyObject *self)
 
 C_EXTENSION_BODY = '''
   const char *minipkg = "$minipkg";
+  int flag = $flag;
   unsigned char code[] = {
   $code
   };
@@ -104,10 +104,10 @@ C_EXTENSION_BODY = '''
 
 C_EXTENSION_FOOTER = '''
   PyObject *m, *d = NULL, *f = NULL, *r = NULL;
-  PyObject *fromlist = Py_BuildValue("(%s)", "__pyarmor__");
+  PyObject *fromlist = Py_BuildValue("(s)", "__pyarmor__");
 
   if (!fromlist)
-    return NULL;
+    return -1;
 
   m = PyImport_ImportModuleLevel(minipkg,
                                  PyEval_GetGlobals(),
@@ -122,7 +122,7 @@ C_EXTENSION_FOOTER = '''
   if (!f)
     goto load_error;
 
-  r = PyObject_CallFunction(f, "Oy#", minipkg, code, size);
+  r = PyObject_CallFunction(f, "Oy#i", name, code, size, flag);
   Py_XDECREF(r);
 
   return r ? 0 : -1;
@@ -264,11 +264,12 @@ def make_c_source(filename):
             if not line.startswith(marker):
                 raise ValueError('unsupported obfuscated script')
             n = len(marker)
-            code = eval(line.strip()[n:-1], {}, {})
+            code, flag = eval(line.strip()[n:-1], {}, {})
             return ''.join([
                 C_EXTENSION_HEADER,
                 Template(C_EXTENSION_BODY).substitute(
                     code=str(list(bytearray(code)))[1:-1],
+                    flag=flag,
                     minipkg=minipkg,
                 ),
                 C_EXTENSION_FOOTER,
@@ -279,14 +280,20 @@ def build_extension(src):
     name = os.path.basename(src).rsplit('.', 1)[0]
     logger.info('extension name is "%s"', name)
 
+    source = make_c_source(src)
+    csrc = f'{src}.c'
+    with open(csrc, 'w') as f:
+        f.write(source)
+
     platname = get_platform()
     cflags = [f'-DEXTNAME={name}']
 
     cc = os.environ.get('PYARMOR_CC', 'gcc')
     logger.debug('CC: %s', cc)
-    cmdlist = [cc, '-shared', '-o', f'{src[-3:]}.so']
-
-    print([get_path(x) for x in ('include', 'platinclude')])
+    cmdlist = [cc, '-shared', '-o', f'{src[:-3]}.so']
+    cmdlist.extend([
+        '-I%s' % get_path(x) for x in ('include', 'platinclude')
+    ])
 
     if not get_config_var('Py_ENABLE_SHARED'):
         cc.add_library_dir(get_config_var('LIBPL'))
@@ -300,8 +307,9 @@ def build_extension(src):
     logger.debug('CFLAGS %s', cflags)
     logger.debug('LDFLAGS %s', ldflags)
     cmdlist.extend(cflags)
-    cmdlist.extend(f'{src}.c')
+    cmdlist.append(csrc)
     cmdlist.extend(ldflags)
+    cmdlist.extend(['-Wl,-undefined,dynamic_lookup'])
     check_call(cmdlist)
 
 
