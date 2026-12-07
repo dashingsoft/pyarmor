@@ -486,6 +486,7 @@ class PyarmorShell(cmd.Cmd):
         opt = self.find(arg)
         opt.reset()
         self._domain.dirty = True
+        self.printf(f'clear option "{arg}"')
 
     def do_push(self, arg, silent=False):
         """Append one value to list option: push <name> <value>"""

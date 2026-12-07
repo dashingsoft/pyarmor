@@ -455,13 +455,15 @@ class Commander:
 
         logger.info('project information')
         for key, value in cfg.items(sectname):
+            if key in ('cfgpath',):
+                continue
             if key in ('src',):
                 value = relpath(value)
             logger.info('%-20s: %s', key, value)
 
         # Fix src path
         relsrc = relpath(src, cfgpath)
-        cfg.set('cfgpath', 'src', joinpath('${cfgpath}', relsrc))
+        cfg.set('project', 'src', joinpath('${cfgpath}', relsrc))
 
         makedirs(ctx.local_path, exist_ok=True)
         with open(cfgfile, 'w', encoding=encoding) as f:
@@ -628,7 +630,7 @@ class Commander:
         self._build(project, target, output)
         Plugin9.post_build(ctx, output=output)
         packer.build()
-        logger.info('build output: %s', output)
+        logger.info('build output to "%s"', relpath(output))
 
     def cmd_obf(self, ctx, args):
         self._cmd_obf(ctx, args.inputs, args)

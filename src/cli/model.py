@@ -299,20 +299,28 @@ class ListOption(Option):
                     sep.join(value.splitlines()))
 
     def push(self, data: str):
-        if self._value:
-            items = self._get_items(self._value)
+        old = self.get()
+        if old is None:
+            self.value = data.strip()
+        else:
+            items = self._get_items(old)
             value = data.strip()
             if value in items:
                 raise ValueError(f'duplicated value "{value}"')
             items.append(value)
             self.value = '\n'.join(items)
-        else:
-            self.value = data.strip()
 
     def pop(self, data: str):
-        if self._value:
-            items = self._get_items(self._value)
-            items.remove(data.strip())
+        old = self.get()
+        if old is None:
+            return
+        key = data.strip()
+        items = self._get_items(old)
+        try:
+            items.remove(key)
+        except ValueError:
+            raise ValueError(f'no item "{key}"')
+        else:
             self.value = '\n'.join(items)
 
     def complete(self, prefix, remove=False):

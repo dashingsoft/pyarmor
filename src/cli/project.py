@@ -935,6 +935,11 @@ class Project:
     def relsrc(self, path):
         return relpath(path, self.src)
 
+    def _validate(self, data):
+        src = data.get('src')
+        if src is None:
+            raise ValueError('invalid project, no "src" attribute')
+
     def load(self, env):
         """Init project object with dict
 
@@ -956,6 +961,7 @@ class Project:
 
         self._buildenv = env
         data = env['project']
+        self._validate(data)
 
         src = self.src = data['src']
         name = data.get('name')
