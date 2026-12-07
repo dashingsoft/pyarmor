@@ -114,7 +114,7 @@ class Packer:
             self.obfpath = self.output
             return
 
-        self.script = project.scripts[0]
+        self.script = next(project.scripts).path
         self.name = os.path.splitext(os.path.basename(self.script))[0]
         self.obfpath = os.path.normpath(self.ctx.pack_obfpath)
         self.packpath = os.path.normpath(self.ctx.pack_basepath)
@@ -158,7 +158,7 @@ class Packer:
         cmdspec.append(self.script)
         logger.debug('%s', ' '.join(cmdspec))
         logger.info('call PyInstaller to generate specfile')
-        check_call(cmdspec, stdout=DEVNULL, stderr=DEVNULL)
+        check_call(cmdspec)
 
         specfile = self.name + '.spec'
         rtname = self.ctx.runtime_package_name
@@ -171,7 +171,7 @@ class Packer:
         logger.debug('%s', ' '.join(cmdlist))
         logger.info('call PyInstaller to analysis, '
                     'it may take several minutes ...')
-        check_call(cmdlist, stdout=DEVNULL, stderr=DEVNULL)
+        check_call(cmdlist)
 
         with open(resfile, 'rb') as f:
             reslist = marshal.load(f)
