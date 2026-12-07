@@ -28,8 +28,12 @@ from textwrap import dedent
 from . import logger
 
 
-__all__ = ['CodesignPlugin', 'MultiPythonPlugin', 'PlatformTagPlugin',
-           'PycPlugin', 'DarwinUniversalPlugin']
+__all__ = [
+    'CodesignPlugin', 'MultiPythonPlugin', 'PlatformTagPlugin',
+    'PycPlugin', 'DarwinUniversalPlugin',
+    # Pyarmor 9 plugins
+    'BootstrapPlugin', 'BuildextPlugin',
+]
 
 
 class Plugin(object):
@@ -300,7 +304,7 @@ class Plugin9(Plugin):
     installed_plugins = {}
 
     @staticmethod
-    def check_script_rev(self, code):
+    def check_script_rev(code):
         lines = code.splitlines()
         prev = None
         marker = 'from pyarmor.mini.pyarmor_mini'
@@ -308,7 +312,7 @@ class Plugin9(Plugin):
             if line.startswith(marker):
                 if prev:
                     rev = prev.rsplit(None, 1)[-1]
-                    if rev.isdigit() and len(rev.split('.')) == 2:
+                    if rev and len(rev.split('.')) == 2:
                         return rev
             prev = line
 
@@ -370,7 +374,7 @@ class Plugin9(Plugin):
             bool: True if this value need to be mixed
         """
         for plugin in Plugin9.installed_plugins['mix_const']:
-            logger.debug('call mix_str plugin %s', plugin)
+            logger.debug('call plugin %s', plugin.__qualname__)
             if plugin(value):
                 return True
 
@@ -392,14 +396,14 @@ class Plugin9(Plugin):
             str: patched code
         """
         for plugin in Plugin9.installed_plugins['post_script']:
-            logger.debug('call post_script plugin %s', plugin)
+            logger.debug('call plugin %s', plugin.__qualname__)
             code = plugin(path, code, **kwargs)
         return code
 
     @staticmethod
     def post_build(ctx, output):
         for plugin in Plugin9.installed_plugins['post_build']:
-            logger.debug('call post_build plugin %s', plugin)
+            logger.debug('call plugin %s', plugin.__qualname__)
             plugin(ctx, None, [output], None)
 
 
@@ -426,21 +430,24 @@ class BootstrapPlugin:
     @staticmethod
     def post_script(path, code, **kwargs):
         miniver = Plugin9.check_script_rev(code)
+        logger.debug('BoostrapPlugin got miniver: %s', miniver)
         if not miniver:
             logger.debug('BoostrapPlugin ignore "%s"', path)
+            return code
 
         lines = code.splitlines()
         for n, line in enumerate(lines):
             if line.startswith('from pyarmor.mini.pyarmor_mini'):
                 break
-        lines[n:n] = dedent("""\
+        lines[n:n+1] = [dedent("""\
+        # Patched by BootstrapPlugin:
         try:
             from pyarmor.mini.pyarmor_mini import __pyarmor__
         except ModuleNotFoundError:
             import pip
             pip.main(['install', 'pyarmor.mini~=%s'])
             from pyarmor.mini.pyarmor_mini import __pyarmor__
-        """) % miniver
+        # Patched end""") % miniver]
         logger.debug('BoostrapPlugin patch "%s" OK', path)
         return '\n'.join(lines)
 

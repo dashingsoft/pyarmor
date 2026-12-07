@@ -672,6 +672,11 @@ SECTIONS = {
             cls='TextOption',
             description=project_mix_str_desc,
         ),
+        OptionModel(
+            name='plugins',
+            cls='NameOption',
+            many=True,
+        ),
     ],
 
     'pack': PACK_SECTION,
@@ -786,7 +791,7 @@ SECTIONS = {
     'mini': [
         OptionModel(
             name='import_from',
-            cls='NameOption',
+            cls='TextOption',
             value='pyarmor.mini.pyarmor_mini',
         ),
     ],

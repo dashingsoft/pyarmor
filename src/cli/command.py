@@ -246,14 +246,8 @@ class Commander:
 
         parser.set_defaults(func=self.cmd_build)
 
-    def obf_parser(self, subparsers):
-        parser = subparsers.add_parser(
-            'obf',
-            aliases=['o'],
-            description='Obfuscate scripts',
-            formatter_class=argparse.RawTextHelpFormatter,
-            epilog=self.EPILOG,
-        )
+    def _share_parser(self):
+        parser = argparse.ArgumentParser(add_help=False)
         parser.add_argument(
             '-d', '--debug', action='count',
             help=argparse.SUPPRESS
@@ -275,14 +269,24 @@ class Commander:
             help='use project settings'
         )
         parser.add_argument(
-            '-O', '--output', metavar='PATH',
+            '-O', '--output', metavar='PATH', default='dist',
             help='output path, default is "dist"'
+        )
+        return parser
+
+    def obf_parser(self, subparsers):
+        parser = subparsers.add_parser(
+            'obf',
+            aliases=['o'],
+            description='Obfuscate scripts',
+            formatter_class=argparse.RawTextHelpFormatter,
+            epilog=self.EPILOG,
+            parents=[self._share_parser()],
         )
         parser.add_argument(
             'inputs', metavar='SCRIPT', nargs='+',
             help='scripts and packages to be obfuscated'
         )
-
         parser.set_defaults(func=self.cmd_obf)
 
     def pack_parser(self, subparsers):
@@ -291,6 +295,7 @@ class Commander:
             formatter_class=argparse.RawTextHelpFormatter,
             description='Obfuscate scripts, then pack to bundle',
             epilog=self.EPILOG,
+            parents=[self._share_parser()],
         )
 
         group = parser.add_argument_group(
@@ -299,7 +304,7 @@ class Commander:
         group.add_argument(
             '-D', '--onedir', dest='mode', default='onedir',
             action="store_const", const='onedir',
-            help='one folder (Default)'
+            help='one folder (default)'
         )
         group.add_argument(
             '-F', '--onefile', dest='mode', default='onedir',
@@ -313,31 +318,9 @@ class Commander:
         # )
 
         parser.add_argument(
-            '-d', '--debug', action='count',
-            help=argparse.SUPPRESS
-        )
-        parser.add_argument(
-            '-x', '--level', action='count', default=0,
-            help='use multiple times to increase security'
-        )
-        parser.add_argument(
-            '-f', '--rft', action='store_true',
-            help='refactor the scripts'
-        )
-        parser.add_argument(
-            '-j', '--project', action='store_true',
-            help='use project settings'
-        )
-        parser.add_argument(
-            '-O', '--output', metavar='PATH',
-            help='output path, default is "dist"'
-        )
-
-        parser.add_argument(
             'script', metavar='SCRIPT', nargs=1,
             help='list script to be packed'
         )
-
         parser.set_defaults(func=self.cmd_pack)
 
     def auth_parser(self, subparsers):
@@ -498,22 +481,7 @@ class Commander:
             raise CliError(f'unsupported Python 3.{y}')
 
     def cmd_build(self, ctx, args):
-        """Obfuscate all scripts, modules and packages in project
-
-        Show project information:
-
-            pyarmor i
-
-        Generate plain scripts which no extra extension, the final
-        scripts could be taken as input for Nuitka, Cython etc.:
-
-            pyarmor build --rft
-
-        Generate high performance scripts:
-
-            pyarmor build --mini
-
-        """
+        """Obfuscate all project scripts, modules and packages."""
         self.check_pyarmor_version(ctx, 9, 15)
 
         domain = load_project_domain(ctx, [ctx.local_config])
@@ -576,33 +544,7 @@ class Commander:
         m.pre_build(args)
 
     def cmd_env(self, ctx, args):
-        """Get and set project settings
-
-        Enter interactive mode:
-
-            pyarmor env
-
-        Show project src
-
-           pyarmor env get src
-
-        Change project src
-
-           pyarmor env set src ../src
-
-        Append project excludes
-
-           pyarmor env push excludes "test*"
-
-        Remove project excludes
-
-           pyarmor env pop excludes "test*"
-
-        Clear project excludes
-
-           pyarmor env reset excludes
-
-        """
+        """Get and set project settings."""
         logger.info('enter domain: %s', args.domain)
         shell = PyarmorShell(ctx, domain=args.domain)
 
@@ -610,6 +552,9 @@ class Commander:
             exprs = args.exprs
             n = len(exprs)
             if n < 2:
+                if exprs[0] == 'info':
+                    shell.do_info('')
+                    return
                 logger.error('missing parameters')
                 return
 
@@ -648,17 +593,16 @@ class Commander:
     def _cmd_obf(self, ctx, inputs, args, packmode=None):
         if args.project:
             logger.info('use project settings')
-            domain = load_project_domain(ctx, [ctx.local_config])
-            env = {sect.name: sect for sect in domain.sections}
-            project = {
-                opt.name: opt.value for opt in domain.options
-                if opt.value is not None
-            }
+            cfgfiles = [ctx.local_config]
         else:
             logger.info('use default settings')
-            env = {}
-            project = {}
-
+            cfgfiles = []
+        domain = load_project_domain(ctx, cfgfiles)
+        env = {sect.name: sect for sect in domain.sections}
+        project = {
+            opt.name: opt.value for opt in domain.options
+            if opt.value is not None
+        }
         env['project'] = project
         project['src'] = abspath('')
         project['scripts'] = []
@@ -687,9 +631,11 @@ class Commander:
         packer = Packer(project, packmode, output)
         packer.analysis()
 
+        logger.info('start building ...')
         self._build(project, target, output)
         Plugin9.post_build(ctx, output=output)
         packer.build()
+        logger.info('build output: %s', output)
 
     def cmd_obf(self, ctx, args):
         self._cmd_obf(ctx, args.inputs, args)
