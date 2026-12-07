@@ -246,7 +246,7 @@ class Commander:
 
         parser.set_defaults(func=self.cmd_build)
 
-    def _share_parser(self):
+    def _simple_parser(self):
         parser = argparse.ArgumentParser(add_help=False)
         parser.add_argument(
             '-d', '--debug', action='count',
@@ -281,7 +281,7 @@ class Commander:
             description='Obfuscate scripts',
             formatter_class=argparse.RawTextHelpFormatter,
             epilog=self.EPILOG,
-            parents=[self._share_parser()],
+            parents=[self._simple_parser()],
         )
         parser.add_argument(
             'inputs', metavar='SCRIPT', nargs='+',
@@ -295,9 +295,8 @@ class Commander:
             formatter_class=argparse.RawTextHelpFormatter,
             description='Obfuscate scripts, then pack to bundle',
             epilog=self.EPILOG,
-            parents=[self._share_parser()],
+            parents=[self._simple_parser()],
         )
-
         group = parser.add_argument_group(
             'pack obfuscated scripts to'
         ).add_mutually_exclusive_group()
@@ -311,12 +310,6 @@ class Commander:
             action="store_const", const='onefile',
             help='one executable file'
         )
-        # group.add_argument(
-        #     '-E', '--ext', dest='mode', default='onedir',
-        #     action="store_const", const='ext',
-        #     help='binary extension'
-        # )
-
         parser.add_argument(
             'script', metavar='SCRIPT', nargs=1,
             help='list script to be packed'
