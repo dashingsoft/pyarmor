@@ -218,7 +218,7 @@ class Commander:
         )
         group.add_argument(
             '--pack',
-            choices=('onefile', 'onedir', 'ext', 'F', 'D', 'E')
+            choices=('onefile', 'F', 'onedir', 'D')
         )
 
         group = parser.add_argument_group(
@@ -629,7 +629,7 @@ class Commander:
         packer.analysis()
 
         logger.info('start building ...')
-        self._build(project, target, output)
+        self._build(project, target, packer.obfpath)
         Plugin9.post_build(ctx, output=output)
         packer.build()
         logger.info('build output to "%s"', relpath(output))
@@ -638,7 +638,7 @@ class Commander:
         self._cmd_obf(ctx, args.inputs, args)
 
     def cmd_pack(self, ctx, args):
-        self._cmd_obf(ctx, [args.script], args, pack=args.mode)
+        self._cmd_obf(ctx, args.script, args, packmode=args.mode)
 
     def cmd_auth(self, ctx, args):
         import sys
