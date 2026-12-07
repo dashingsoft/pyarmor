@@ -123,11 +123,13 @@ C_EXTENSION_FOOTER = '''
     goto load_error;
 
   r = PyObject_CallFunction(f, "Oy#i", name, code, size, flag);
+  Py_XDECREF(name);
   Py_XDECREF(r);
 
   return r ? 0 : -1;
 
- load_error:
+load_error:
+  Py_XDECREF(name);
   Py_XDECREF(fromlist);
   Py_XDECREF(m);
   return -1;
