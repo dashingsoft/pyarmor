@@ -271,7 +271,7 @@ class Commander:
             help='refactor the scripts'
         )
         parser.add_argument(
-            '-j', '--project', action='count', default=0,
+            '-j', '--project', action='store_true',
             help='use project settings'
         )
         parser.add_argument(
@@ -325,7 +325,7 @@ class Commander:
             help='refactor the scripts'
         )
         parser.add_argument(
-            '-j', '--project', action='count', default=0,
+            '-j', '--project', action='store_true',
             help='use project settings'
         )
         parser.add_argument(
@@ -565,7 +565,7 @@ class Commander:
         else:
             logger.info('build target %s ...', args.target)
             self._build(project, args.target, packer.obfpath)
-            Plugin9.post_build(ctx, args.output)
+            Plugin9.post_build(ctx, output=args.output)
             packer.build()
             logger.info('build target %s end', args.target)
 
@@ -650,20 +650,21 @@ class Commander:
             logger.info('use project settings')
             domain = load_project_domain(ctx, [ctx.local_config])
             env = {sect.name: sect for sect in domain.sections}
+            project = {
+                opt.name: opt.value for opt in domain.options
+                if opt.value is not None
+            }
         else:
             logger.info('use default settings')
-            src = ''
-            env = {
-                'project': {
-                    'src': abspath(src),
-                    'scripts': [],
-                    'modules': [],
-                    'pakcages': [],
-                    'recursive': 0,
-                    'plugins': ['BootstrapPlugin']
-                },
-                'sections': {},
-            }
+            env = {}
+            project = {}
+
+        env['project'] = project
+        project['src'] = abspath('')
+        project['scripts'] = []
+        project['modules'] = []
+        project['packages'] = []
+
         Plugin9.install(ctx, env)
 
         target = ('mini' if args.level == 1 else
@@ -675,6 +676,8 @@ class Commander:
         output = args.output
 
         for path in inputs:
+            if not exists(path):
+                raise RuntimeError('no found "%s"' % path)
             pos = 'scripts' if path.endswith('.py') else 'packages'
             env['project'][pos].append(relpath(path))
 
@@ -685,7 +688,7 @@ class Commander:
         packer.analysis()
 
         self._build(project, target, output)
-        Plugin9.post_build(ctx)
+        Plugin9.post_build(ctx, output=output)
         packer.build()
 
     def cmd_obf(self, ctx, args):

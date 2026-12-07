@@ -314,9 +314,9 @@ class Plugin9(Plugin):
 
     @staticmethod
     def install_biltin_mix_str(env):
-        opt = env['project'].get('mix_str', '')
-        value = [int(x) for x in opt.split(',')]
-        n1, n2 = ((2, 100) if not value else
+        opt = env['project'].get('mix_str')
+        value = [int(x) for x in opt.split(',')] if opt else None
+        n1, n2 = ((2, 100) if value is None else
                   (value[0], None) if len(value) == 1 else
                   value[:2])
 
@@ -337,7 +337,7 @@ class Plugin9(Plugin):
         plugin_names = 'mix_const', 'post_script', 'post_build'
         plugins = {x: [] for x in plugin_names}
 
-        for name in env['project'].get('plugins', '').split():
+        for name in env['project'].get('plugins', []):
             if name not in __all__:
                 logger.warning('no plugin "%s" found', name)
                 continue
@@ -349,6 +349,7 @@ class Plugin9(Plugin):
                     logger.debug('install %s plugin: %s', x, name)
                     plugins[x].append(getattr(cls, x))
 
+        Plugin9.installed_plugins.update(plugins)
         if not Plugin9.installed_plugins['mix_const']:
             Plugin9.install_biltin_mix_str(env)
 
@@ -448,16 +449,19 @@ class BuildextPlugin:
     """Pyarmor v9 build script to extension."""
 
     @staticmethod
-    def post_build(ctx, inputs, outputs, pack):
+    def post_build(ctx, **kwargs):
         """Call pyarmor.cli.buildext to build extensions."""
         from pyarmor.cli import buildext
         buildext.logger = logger
 
-        join = os.path.join
+        output = kwargs.get('output')
+        if not output:
+            logger.warning('BuildextPlugin no find output')
+            return
 
-        for path in outputs:
-            for root, dirs, files in os.walk(path):
-                for name in files:
-                    if not name.endswith('.py'):
-                        continue
-                    buildext.build_extension(join(root, name))
+        join = os.path.join
+        for root, dirs, files in os.walk(output):
+            for name in files:
+                if not name.endswith('.py'):
+                    continue
+                buildext.build_extension(join(root, name))
