@@ -49,7 +49,7 @@ source_suffix = '.rst'
 master_doc = 'index'
 
 # General information about the project.
-project = 'Pyarmor 8'
+project = 'Pyarmor 8 Doc'
 copyright = '2018 - 2028 Dashingsoft Corp.'
 author = 'Jondy Zhao'
 
