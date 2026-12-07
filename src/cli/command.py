@@ -265,8 +265,8 @@ class Commander:
             help='refactor the scripts'
         )
         parser.add_argument(
-            '-j', '--project', action='store_true',
-            help='use project settings'
+            '--fresh', action='store_true',
+            help='use default settings'
         )
         parser.add_argument(
             '-O', '--output', metavar='PATH', default='dist',
@@ -441,8 +441,8 @@ class Commander:
             data['packages'] = format_path(args.packages)
 
         auto_search = args.recursive or args.auto_search
-        if auto_search is not None:
-            data['auto_search'] = auto_search
+        if auto_search:
+            data['auto_search'] = '1'
             data.pop('recursive', None)
 
         for key, value in data.items():
@@ -455,7 +455,6 @@ class Commander:
                 value
             )
 
-        logger.info('project information')
         for key, value in cfg.items(sectname):
             if key in ('cfgpath',):
                 continue
@@ -588,12 +587,12 @@ class Commander:
             shell.start()
 
     def _cmd_obf(self, ctx, inputs, args, packmode=None):
-        if args.project:
-            logger.info('use project settings')
-            cfgfiles = [ctx.local_config]
-        else:
+        if args.fresh:
             logger.info('use default settings')
             cfgfiles = []
+        else:
+            logger.info('use env settings')
+            cfgfiles = [ctx.local_config]
         domain = load_project_domain(ctx, cfgfiles)
         env = {sect.name: sect for sect in domain.sections}
         project = {
