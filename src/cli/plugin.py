@@ -404,7 +404,7 @@ class Plugin9(Plugin):
     def post_build(ctx, output):
         for plugin in Plugin9.installed_plugins['post_build']:
             logger.debug('call plugin %s', plugin.__qualname__)
-            plugin(ctx, None, [output], None)
+            plugin(ctx, output=output)
 
 
 class LockPlugin:

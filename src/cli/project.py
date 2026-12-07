@@ -954,6 +954,7 @@ class Project:
         Args:
             env (dict): the key may be
                 - project (dict): required
+                - mini (dict): optional, mini options
                 - vmc (dict): optional, vmc options
                 - ecc (dict): optional, ecc options
                 - rft (dict): optional, rft options

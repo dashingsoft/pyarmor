@@ -469,19 +469,17 @@ type:      List(Path)
 
 脚本不支持通配符
 
-设置工程脚本
+初始化工程脚本
 
   pyarmor init -e <script> -e <script> ...
-  pyarmor env set scripts <script> ...
 
 添加工程脚本
 
-  pyarmor init -e <script> -e <script> ...
   pyarmor env push scripts <script> ...
 
 删除工程脚本
 
-  pyarmor env pop scripts <script> or <index>
+  pyarmor env pop scripts <script>
 
 清空工程脚本
 
@@ -519,7 +517,7 @@ section:   project
 option:    excludes
 type:      List(Pattern)
 
-排除工程中的目录和文件，主要应用于递归搜索包中的脚本，以及包含通配符的模块
+排除工程中的目录和文件，主要应用于搜索包中的脚本，以及包含通配符的模块
 
 只有匹配任何一个模式就认为需要排除
 
@@ -530,12 +528,16 @@ type:      List(Pattern)
 使用 : 开始的模式仅用于排除工程源路径下面的文件和目录
 
 例如，常见的排除模式:
-
     venv
     __pycache__
     test*.py
     joker:data
     :find.py
+
+下列内置的排除模式无需设置，总是被排除
+
+    __pycache__
+
 """
 
 project_auto_search_desc = """
@@ -549,6 +551,7 @@ project_auto_search_desc = """
 """
 
 project_pypaths_desc = """
+仅用于重构功能，获取导入的外部模块中类型属性
 """
 
 project_mix_str_desc = """
