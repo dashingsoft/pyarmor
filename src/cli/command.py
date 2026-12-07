@@ -81,7 +81,11 @@ class Commander:
 
         parser.add_argument(
             '-r', '--recursive', action='store_true',
-            help='Search modules and packages recursively'
+            deprecated=True, help=argparse.SUPPRESS,
+        )
+        parser.add_argument(
+            '-a', '--auto-search', action='store_true',
+            help='auto search packages and scripts in project src',
         )
         parser.add_argument(
             '-C', '--clean', action='store_true',
@@ -252,10 +256,6 @@ class Commander:
             '-d', '--debug', action='count',
             help=argparse.SUPPRESS
         )
-        # parser.add_argument(
-        #     '-r', '--recursive', action='store_true',
-        #     help='search scripts in recursive mode'
-        # )
         parser.add_argument(
             '-x', '--level', action='count', default=0,
             help='use multiple times to increase security'
@@ -440,8 +440,10 @@ class Commander:
         if args.packages:
             data['packages'] = format_path(args.packages)
 
-        if args.recursive:
-            data['recursive'] = '1'
+        auto_search = args.recursive or args.auto_search
+        if auto_search is not None:
+            data['auto_search'] = auto_search
+            data.pop('recursive', None)
 
         for key, value in data.items():
             old = sect.get(key)

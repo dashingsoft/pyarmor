@@ -538,7 +538,14 @@ type:      List(Pattern)
     :find.py
 """
 
-project_recursive_desc = """
+project_auto_search_desc = """
+自动搜素工程文件，基本算法
+
+如果工程 `src` 下面有 `__init__.py` 文件，会把 `src` 作为一个包添加到工程
+
+否则的话，搜索 `src` 目录下面的所有文件
+
+其中的 Python 脚本会作为模块增加到工程，子目录会作为包增加到工程
 """
 
 project_pypaths_desc = """
@@ -664,10 +671,9 @@ SECTIONS = {
         ),
 
         OptionModel(
-            name='recursive',
+            name='auto_search',
             cls='BoolOption',
-            description=project_recursive_desc,
-            value=0,
+            description=project_auto_search_desc,
         ),
         OptionModel(
             name='pypaths',

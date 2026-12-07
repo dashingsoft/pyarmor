@@ -34,7 +34,7 @@ Config View
 global_excludes = .* __pycache__
 project_includes = *.py *.pyw
 package_includes = *.py *.pyw
-recursive = 0
+auto_research = 0
 
 name = str
 src = absolute path
@@ -97,8 +97,8 @@ GLOBAL_INCLS = '*.py', '*.pyw'
 ProjectItem = namedtuple(
     'ProjectItem',
     ('name', 'src', 'scripts', 'modules', 'packages',
-     'excludes', 'recursive'),
-    defaults=['', '', [], [], [], None, False]
+     'excludes', 'auto_research'),
+    defaults=['', '', [], [], [], None, 0]
 )
 
 
@@ -939,6 +939,9 @@ class Project:
         src = data.get('src')
         if src is None:
             raise ValueError('invalid project, no "src" attribute')
+        recursive = data.get('recursive')
+        if recursive and data.get('auto_research') is None:
+            data['auto_search'] = recursive
 
     def load(self, env):
         """Init project object with dict
@@ -999,8 +1002,7 @@ class Project:
                               excludes=excludes)
                 self._packages.append(obj)
 
-        recursive = data.get('recursive')
-        if recursive:
+        if data.get('auto_search'):
             pkginit = joinpath(src, '__init__.py')
             if exists(pkginit):
                 pkgname = name if name else basename(src)
