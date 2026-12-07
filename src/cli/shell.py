@@ -388,7 +388,11 @@ class PyarmorShell(cmd.Cmd):
     do_q = do_exit
 
     def do_use(self, arg):
-        """Switch domain: global, local, project"""
+        """Switch domain by one of forms:
+            use global
+            use local
+            use project
+        """
         names = list(self._domains.keys())
         if arg not in names:
             self.printf('Invalid name: ', arg)
@@ -419,7 +423,10 @@ class PyarmorShell(cmd.Cmd):
             self.printf('')
 
     def do_cd(self, arg):
-        "Switch to section `cd <name>`, `cd ..` to parent"
+        """Switch to section:
+            cd <name>
+            cd ..
+        """
         if arg == '..':
             if self._section is not self._domain:
                 self._section = self._section.parent
@@ -440,7 +447,9 @@ class PyarmorShell(cmd.Cmd):
             raise ValueError(err)
 
     def do_get(self, arg):
-        """Show option value: `get <name>`"""
+        """Show option value:
+            get <name>
+        """
         self._check_arg(arg, 'missing option')
         opt = self.find(arg)
         self._show_option(opt)
@@ -456,7 +465,10 @@ class PyarmorShell(cmd.Cmd):
         self.printf(info if info else 'no value for this option')
 
     def do_info(self, arg):
-        """List sections, options, and their values"""
+        """List all sections, options, and their values:
+            info
+            info <name>
+        """
         if arg == '':
             self._show_section(self.section)
             return
@@ -470,18 +482,27 @@ class PyarmorShell(cmd.Cmd):
             self.printf(opt.info())
 
     def do_set(self, arg):
-        """Set option value: set <name> <value>"""
+        """Set option value:
+            set <name> <value>
+            set <name> -- <complex value>
+
+        For example
+            set auto_search 1
+            set pyi_options -- --clean --icon app.icon
+        """
         self._check_arg_2(arg, 'missing value for option')
         name, value = arg.split(None, 1)
         opt = self.find(name)
-        c = value[:1]
-        if c in ('"', "'"):
-            value = value.strip(c)
+        # c = value[:1]
+        # if c in ('"', "'"):
+        #     value = value.strip(c)
         opt.value = value
         self._domain.dirty = True
 
     def do_reset(self, arg):
-        """Clear option value: reset <name>"""
+        """Clear option value:
+            reset <name>
+        """
         self._check_arg(arg, 'missing option')
         opt = self.find(arg)
         opt.reset()
@@ -489,7 +510,16 @@ class PyarmorShell(cmd.Cmd):
         self.printf(f'clear option "{arg}"')
 
     def do_push(self, arg, silent=False):
-        """Append one value to list option: push <name> <value>"""
+        """Append item to list option:
+             push <name> <value> ...
+             push <name> -- <value> ...
+             push <name> "<value>"
+
+        For examples,
+            push excludes mytest1 mytest2
+            push pyi_options -- --hidden-import wiki
+            push rft_attr_rules "option value with blank"
+        """
         self._check_arg_2(arg, 'missing value')
         name, value = arg.split(None, 1)
         opt = self.find(name)
@@ -499,7 +529,11 @@ class PyarmorShell(cmd.Cmd):
         self.do_get(name)
 
     def do_pop(self, arg):
-        """Remove one item from list option: pop <name> <value>"""
+        """Remove one item from list option:
+            pop <name> <value> ...
+            pop <name> -- <value> ...
+            pop <name> "<value>"
+        """
         self._check_arg_2(arg, 'missing value')
         name, value = arg.split(None, 1)
         opt = self.find(name)
@@ -507,46 +541,6 @@ class PyarmorShell(cmd.Cmd):
             opt.pop(x)
         self._domain.dirty = True
         self.do_get(name)
-
-    def do_load(self, arg):
-        """Load project settings from json file."""
-        self._check_arg(arg, 'missing filename')
-        self._load_json_config(arg)
-        self._domain.dirty = True
-
-    def do_store(self, arg):
-        """Store project settings to json file."""
-        self._check_arg(arg, 'missing filename')
-        self._store_json_config(arg)
-
-    def _load_json_config(self, filename):
-        with open(filename, encoding='utf-8') as fp:
-            env = json.load(fp)
-
-        def set_raw(sect, name):
-            data = env.get(name)
-            for opt in sect.options:
-                value = data.get(opt.name, None)
-                if value:
-                    assert isinstance(value, str)
-                    opt.value = value
-
-        domain = self._domains['project']
-        set_raw(domain, 'project')
-        [set_raw(x, x.name) for x in domain.sections]
-
-    def _store_json_config(self, filename):
-        """Store each option raw data to json file."""
-        domain = self._domains['project']
-
-        def get_raw(sect):
-            return {opt.name: opt._value for opt in sect.options}
-
-        env = {x.name: get_raw(x) for x in domain.sections}
-        env['project'] = get_raw(domain)
-
-        with open(filename, 'w', encoding='utf-8') as fp:
-            json.dump(env, fp)
 
     def todo_build(self, arg):
         """Build project: build target"""
@@ -589,6 +583,46 @@ class PyarmorShell(cmd.Cmd):
         if len(line[:begidx].split()) == 1:
             return glob.glob(f'{text}*')
     complete_store = complete_load
+
+    def _do_load(self, arg):
+        """Load project settings from json file."""
+        self._check_arg(arg, 'missing filename')
+        self._load_json_config(arg)
+        self._domain.dirty = True
+
+    def _do_store(self, arg):
+        """Store project settings to json file."""
+        self._check_arg(arg, 'missing filename')
+        self._store_json_config(arg)
+
+    def _load_json_config(self, filename):
+        with open(filename, encoding='utf-8') as fp:
+            env = json.load(fp)
+
+        def set_raw(sect, name):
+            data = env.get(name)
+            for opt in sect.options:
+                value = data.get(opt.name, None)
+                if value:
+                    assert isinstance(value, str)
+                    opt.value = value
+
+        domain = self._domains['project']
+        set_raw(domain, 'project')
+        [set_raw(x, x.name) for x in domain.sections]
+
+    def _store_json_config(self, filename):
+        """Store each option raw data to json file."""
+        domain = self._domains['project']
+
+        def get_raw(sect):
+            return {opt.name: opt._value for opt in sect.options}
+
+        env = {x.name: get_raw(x) for x in domain.sections}
+        env['project'] = get_raw(domain)
+
+        with open(filename, 'w', encoding='utf-8') as fp:
+            json.dump(env, fp)
 
 
 if __name__ == '__main__':
