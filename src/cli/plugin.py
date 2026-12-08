@@ -302,6 +302,54 @@ class Plugin9(Plugin):
     """Plugin prototype for Pyarmor v9."""
 
     installed_plugins = {}
+    plugin_names = 'mix_const', 'post_script', 'post_build'
+
+    @staticmethod
+    def install(ctx, env):
+        ctx.Plugin9 = Plugin9
+
+        plugins = {x: [] for x in Plugin9.plugin_names}
+        namelist = env['project'].get('plugins', [])
+
+        for name in namelist:
+            if name in __all__:
+                cls = globals().get(name)
+                Plugin9._install_plugin(plugins, cls, name)
+                continue
+
+            for x in '', ctx.local_path, ctx.global_path:
+                path = os.path.join(x, name + '.py')
+                if os.path.exists(path):
+                    logger.debug('plugin script "%s"', path)
+                    Plugin9._import_plugins(plugins, path, name)
+                    break
+            else:
+                logger.warning(f'no plugin "{name}" found')
+                continue
+
+        Plugin9.installed_plugins.update(plugins)
+        if not Plugin9.installed_plugins['mix_const']:
+            Plugin9.install_biltin_mix_str(env)
+
+    @staticmethod
+    def _import_plugins(plugins, path, name):
+        pkg = 'pyarmor.cli.plugins'
+        spec = spec_from_file_location(f'{pkg}.{name}', path)
+        module = module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        allnames = getattr(module, '__all__', [])
+        logger.debug('import plugins: %s', ' '.join(allnames))
+        for cls in [getattr(module, x, None) for x in allnames]:
+            Plugin9._install_plugin(plugins, cls, name)
+
+    @staticmethod
+    def _install_plugin(plugins, cls, name):
+        logger.debug('find plugin: %s', name)
+        for x in Plugin9.plugin_names:
+            if hasattr(cls, x):
+                logger.debug('install %s plugin: %s', x, name)
+                plugins[x].append(getattr(cls, x))
 
     @staticmethod
     def check_script_rev(code):
@@ -333,29 +381,6 @@ class Plugin9(Plugin):
                 return isinstance(s, str) and n1 < len(s) < n2
 
         Plugin9.mix_const = mix_const
-
-    @staticmethod
-    def install(ctx, env):
-        ctx.Plugin9 = Plugin9
-
-        plugin_names = 'mix_const', 'post_script', 'post_build'
-        plugins = {x: [] for x in plugin_names}
-
-        for name in env['project'].get('plugins', []):
-            if name not in __all__:
-                logger.warning('no plugin "%s" found', name)
-                continue
-
-            logger.debug('find plugin: %s', name)
-            cls = globals().get(name)
-            for x in plugin_names:
-                if hasattr(cls, x):
-                    logger.debug('install %s plugin: %s', x, name)
-                    plugins[x].append(getattr(cls, x))
-
-        Plugin9.installed_plugins.update(plugins)
-        if not Plugin9.installed_plugins['mix_const']:
-            Plugin9.install_biltin_mix_str(env)
 
     @staticmethod
     def mix_const(value):
