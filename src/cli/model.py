@@ -535,7 +535,7 @@ type:      List(Pattern)
     :find.py
 
 下列内置的排除模式无需设置，总是被排除
-
+    venv
     __pycache__
 
 """
@@ -742,13 +742,13 @@ SECTIONS = {
             many=True,
         ),
         OptionModel(
-            name='rename_module_file',
+            name='rename_module_mode',
             cls='EnumIntOption',
             choices=(0, 1, 2),
             value=0,
         ),
         OptionModel(
-            name='untouched_module_files',
+            name='untouched_module_names',
             cls='EnumOption',
             many=True,
         ),
