@@ -399,8 +399,8 @@ class Project:
         self._rft_include_attrs = None
         self._used_external_types = None
 
-        self._rft_rename_module_names = None
-        self._rft_exclude_module_names = None
+        self._rft_rename_module_files = None
+        self._rft_untouched_module_files = None
 
         self._std_options = None
         self._mini_options = None
@@ -575,7 +575,7 @@ class Project:
 
           Always 0, do not touch node "from..import *"
 
-        - rename_module_mode: 0, 1, 2
+        - rename_module_file: 0, 1, 2
 
           How to rename module names
 
@@ -872,12 +872,12 @@ class Project:
         return self._rft_include_attrs
 
     @property
-    def rft_rename_module_names(self):
+    def rft_rename_module_files(self):
         """List all modules need to be renamed."""
-        if self._rft_rename_module_names is None:
+        if self._rft_rename_module_files is None:
             results = set()
-            value = self.rft_opt('rename_module_mode')
-            excls = self.rft_exclude_module_names
+            value = self.rft_opt('rename_module_file')
+            excls = self.rft_untouched_module_files
 
             def is_excluded(name):
                 return any([fnmatchcase(name, p) for p in excls])
@@ -886,16 +886,16 @@ class Project:
                 results.update([x.name for x in self._modules +
                                 self._packages + self._namespaces
                                 if not is_excluded(x.name)])
-            self._rft_rename_module_names = results
+            self._rft_rename_module_files = results
 
-        return self._rft_rename_module_names
+        return self._rft_rename_module_files
 
     @property
-    def rft_exclude_module_names(self):
+    def rft_untouched_module_files(self):
         """List all modules need not to be renamed."""
-        if self._rft_exclude_module_names is None:
-            self._rft_exclude_module_names = self.rft_opt(
-                'untouched_module_names', [])
+        if self._rft_untouched_module_files is None:
+            self._rft_untouched_module_files = self.rft_opt(
+                'untouched_module_files', [])
         for x in self._rft_exclue_module_names:
             yield x
 

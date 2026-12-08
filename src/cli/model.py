@@ -742,13 +742,13 @@ SECTIONS = {
             many=True,
         ),
         OptionModel(
-            name='rename_module_mode',
+            name='rename_module_file',
             cls='EnumIntOption',
             choices=(0, 1, 2),
             value=0,
         ),
         OptionModel(
-            name='untouched_module_names',
+            name='untouched_module_files',
             cls='EnumOption',
             many=True,
         ),
