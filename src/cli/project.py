@@ -188,7 +188,7 @@ class Module:
                 joinpath(self.parent.abspath, self._path))
 
     def build_destpath(self, qualname):
-        s = self.qualname + ('' if self.name else '.__init__')
+        s = qualname + ('' if self.name else '.__init__')
         return joinpath(*s.split('.')) + splitext(self.path)[-1]
 
     @property
@@ -399,7 +399,7 @@ class Project:
         self._rft_include_attrs = None
         self._used_external_types = None
 
-        self._rft_untouched_module_names = None
+        self._rft_rename_module_names = None
 
         self._std_options = None
         self._mini_options = None
@@ -871,23 +871,25 @@ class Project:
         return self._rft_include_attrs
 
     @property
-    def rft_untouched_module_names(self):
+    def rft_rename_module_names(self):
         """List all modules need to be renamed."""
-        if self._rft_untouched_module_names is None:
+        if self._rft_rename_module_names is None:
             results = set()
-            value = self.rft_opt('rename_module_name')
+            if not self.rft_opt('rename_module_name'):
+                return results
+
             excls = self.rft_opt('untouched_module_names', [])
 
             def is_excluded(name):
                 return any([fnmatchcase(name, p) for p in excls])
 
-            if value == 2 or (value == 1 and self._scripts):
-                results.update([x.name for x in self._modules +
-                                self._packages + self._namespaces
-                                if not is_excluded(x.name)])
-            self._rft_untouched_module_names = results
-
-        return self._rft_untouched_module_names
+            results.update([
+                x.name for x in self._modules +
+                self._packages + self._namespaces
+                if not is_excluded(x.name)
+            ])
+            self._rft_rename_module_names = results
+        return self._rft_rename_module_names
 
     @property
     def plugins(self):
