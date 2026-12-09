@@ -114,17 +114,17 @@ class Commander:
         group.add_argument(
             '-l', '--local', dest='domain', default='project',
             action="store_const", const='local',
-            help='enter local domain'
+            help=argparse.SUPPRESS
         )
         group.add_argument(
             '-g', '--global', dest='domain', default='project',
             action="store_const", const='global',
-            help='enter global domain'
+            help=argparse.SUPPRESS
         )
         group.add_argument(
             '-p', '--project', dest='domain', default='project',
             action="store_const", const='project',
-            help='enter project domain'
+            help=argparse.SUPPRESS
         )
 
         parser.add_argument(
