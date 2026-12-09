@@ -326,7 +326,7 @@ Upgrade :term:`Regfile`
 Prerequisite
 
 - Activation email
-- Activations has not exceeded 100 times
+- Activations has not exceeded 10 times
 
 Refer to :ref:`activate-license`, request one new :term:`Regfile`
 
