@@ -555,7 +555,9 @@ project_pypaths_desc = """
 """
 
 project_mix_str_desc = """
-以空格分隔的两个整数，表示长度介于两者之间的字符串
+默认是不混淆字符串，该选项启用字符串混淆，支持下列格式
+- N: 单个整数 N，表示混淆长度大于 n 的字符串
+- N M: 两个整数，表示长度介于两者之间的字符串
 """
 
 rft_rename_attribute_desc = """

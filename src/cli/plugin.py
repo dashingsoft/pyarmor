@@ -32,7 +32,7 @@ __all__ = [
     'CodesignPlugin', 'MultiPythonPlugin', 'PlatformTagPlugin',
     'PycPlugin', 'DarwinUniversalPlugin',
     # Pyarmor 9 plugins
-    'BootstrapPlugin', 'BuildextPlugin',
+    'ExtensionPlugin', 'BootPlugin', 'MiniPlugin',
 ]
 
 
@@ -317,23 +317,23 @@ class Plugin9(Plugin):
                 Plugin9._install_plugin(plugins, cls, name)
                 continue
 
-            for x in '', ctx.local_path, ctx.global_path:
-                path = os.path.join(x, name + '.py')
+            if name.endswith('.py'):
+                path = name
                 if os.path.exists(path):
                     logger.debug('plugin script "%s"', path)
-                    Plugin9._import_plugins(plugins, path, name)
-                    break
-            else:
-                logger.warning(f'no plugin "{name}" found')
-                continue
+                    Plugin9._import_plugins(plugins, path)
+                    continue
+
+            logger.warning(f'no plugin "{name}" found')
 
         Plugin9.installed_plugins.update(plugins)
         if not Plugin9.installed_plugins['mix_const']:
             Plugin9.install_biltin_mix_str(env)
 
     @staticmethod
-    def _import_plugins(plugins, path, name):
+    def _import_plugins(plugins, path):
         pkg = 'pyarmor.cli.plugins'
+        name = os.path.basename(path)[:-3]
         spec = spec_from_file_location(f'{pkg}.{name}', path)
         module = module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -371,8 +371,12 @@ class Plugin9(Plugin):
 
         if value is None:
             mix_const = False
+
+        elif len(value) == 1:
+            def mix_const(s):
+                return isinstance(s, str) and len(s) > value
+
         else:
-            value.append(512)
             n1, n2 = value[:2]
 
             def mix_const(s):
@@ -447,7 +451,7 @@ class LockPlugin:
         return lock(code)
 
 
-class BootstrapPlugin:
+class BootPlugin:
     """Install bootstrap code for obfuscated scripts."""
 
     @staticmethod
@@ -463,7 +467,7 @@ class BootstrapPlugin:
             if line.startswith('from pyarmor.mini.pyarmor_mini'):
                 break
         lines[n:n+1] = [dedent("""\
-        # Patched by BootstrapPlugin:
+        # Patched by BootPlugin:
         try:
             from pyarmor.mini.pyarmor_mini import __pyarmor__
         except ModuleNotFoundError:
@@ -475,13 +479,13 @@ class BootstrapPlugin:
         return '\n'.join(lines)
 
 
-class BuildextPlugin:
+class ExtensionPlugin:
     """Pyarmor v9 build script to extension."""
 
     obf_scripts = []
 
     def post_script(path, code, **kwargs):
-        BuildextPlugin.obf_scripts.append(path)
+        ExtensionPlugin.obf_scripts.append(path)
         return code
 
     @staticmethod
@@ -492,10 +496,28 @@ class BuildextPlugin:
 
         output = kwargs.get('output')
         if not output:
-            logger.warning('BuildextPlugin no find output')
+            logger.warning('ExtensionPlugin no find output')
             return
 
-        for path in BuildextPlugin.obf_scripts:
+        for path in ExtensionPlugin.obf_scripts:
             if not path.endswith('.py'):
                 continue
             buildext.build_extension(path)
+
+
+class MiniPlugin:
+
+    @staticmethod
+    def post_script(path, code, **kwargs):
+        return code.replace(
+            'from pyarmor.mini.pyarmor_mini import __pyarmor__',
+            'from pyarmor_mini import __pyarmor__'
+        )
+
+    @staticmethod
+    def post_build(ctx, **kwargs):
+        """Copy extension pyarmor_mini to output."""
+        from shutil import copyfile
+        output = kwargs.get('output')
+        from pyarmor.mini import pyarmor_mini
+        copyfile(pyarmor_mini.__path__, output)
