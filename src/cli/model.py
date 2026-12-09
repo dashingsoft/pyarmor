@@ -555,7 +555,8 @@ project_pypaths_desc = """
 """
 
 project_mix_str_desc = """
-默认是不混淆字符串，该选项启用字符串混淆，支持下列格式
+默认混淆长度在 6-200 之间的字符串，该选项支持下列格式
+- 0: 禁用混淆字符串
 - N: 单个整数 N，表示混淆长度大于 n 的字符串
 - N M: 两个整数，表示长度介于两者之间的字符串
 """
@@ -687,6 +688,7 @@ SECTIONS = {
             name='mix_str',
             cls='TextOption',
             description=project_mix_str_desc,
+            value="6 200"
         ),
         OptionModel(
             name='plugins',
