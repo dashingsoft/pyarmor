@@ -555,10 +555,7 @@ project_pypaths_desc = """
 """
 
 project_mix_str_desc = """
-默认是混淆长度大于 2 小于 100 的字符串，支持下列格式
-- 0: 禁用混淆字符串功能
-- N: 单个整数 N，表示混淆长度大于 n 的字符串
-- N, M: 以逗号分隔的两个整数，表示长度介于两者之间的字符串
+以空格分隔的两个整数，表示长度介于两者之间的字符串
 """
 
 rft_rename_attribute_desc = """
@@ -742,9 +739,8 @@ SECTIONS = {
             many=True,
         ),
         OptionModel(
-            name='rename_module_mode',
-            cls='EnumIntOption',
-            choices=(0, 1, 2),
+            name='rename_module_name',
+            cls='BoolOption',
             value=0,
         ),
         OptionModel(

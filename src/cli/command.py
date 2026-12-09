@@ -225,7 +225,7 @@ class Commander:
             'other actions'
         ).add_mutually_exclusive_group()
         group.add_argument(
-            '--list', dest='target', default='vmc',
+            '-L', '--list', dest='target', default='vmc',
             action="store_const", const='list',
             help='list project scripts, modules and packages'
         )
