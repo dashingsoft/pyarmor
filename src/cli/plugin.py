@@ -367,18 +367,11 @@ class Plugin9(Plugin):
     @staticmethod
     def install_biltin_mix_str(env):
         opt = env['project'].get('mix_str')
-        value = [int(x) for x in opt.split(',')] if opt else None
-        n1, n2 = ((2, 100) if value is None else
-                  (value[0], None) if len(value) == 1 else
-                  value[:2])
+        value = [int(x) for x in opt.split('-')] if opt else None
+        n1, n2 = (2, 100) if value is None else value[:2]
 
-        if n2 is None:
-            def mix_const(s):
-                return isinstance(s, str) and len(s) > n1
-
-        else:
-            def mix_const(s):
-                return isinstance(s, str) and n1 < len(s) < n2
+        def mix_const(s):
+            return isinstance(s, str) and n1 < len(s) < n2
 
         Plugin9.mix_const = mix_const
 
