@@ -94,18 +94,18 @@ One month before CI license expiration, Pyarmor team will send renewal notificat
 
 Please pay by purchase link in the email, it will be valid for one year after the payment date.
 
-Upgrade Pyarmor
----------------
+Update License
+--------------
 
-Only upgrade Pyarmor to these versions, it need upgrade :term:`Regfile`
+Only upgrade Pyarmor to these versions, it need update :term:`Regfile`
 
 - 8.0
 - 9.0
 - 9.2
 
-If could not be updated, it need purchse new license.
+If it could not be updated, please purchse new license.
 
-.. seealso:: :ref:`upgrade-regfile`
+.. seealso:: :ref:`update-regfile`
 
 Use cases
 =========
@@ -318,10 +318,10 @@ Then run this command to update:
 
     pyarmor reg -g 1 -m pyarmor-group-device.1 pyarmor-regfile-8000.zip
 
-.. _upgrade-regfile:
+.. _update-regfile:
 
-Upgrade :term:`Regfile`
------------------------
+Update :term:`Regfile`
+----------------------
 
 Prerequisite
 
