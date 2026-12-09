@@ -478,6 +478,12 @@ class BootstrapPlugin:
 class BuildextPlugin:
     """Pyarmor v9 build script to extension."""
 
+    obf_scripts = []
+
+    def post_script(path, code, **kwargs):
+        BuildextPlugin.obf_scripts.append(path)
+        return code
+
     @staticmethod
     def post_build(ctx, **kwargs):
         """Call pyarmor.cli.buildext to build extensions."""
@@ -489,9 +495,7 @@ class BuildextPlugin:
             logger.warning('BuildextPlugin no find output')
             return
 
-        join = os.path.join
-        for root, dirs, files in os.walk(output):
-            for name in files:
-                if not name.endswith('.py'):
-                    continue
-                buildext.build_extension(join(root, name))
+        for path in BuildextPlugin.obf_scripts:
+            if not path.endswith('.py'):
+                continue
+            buildext.build_extension(path)
