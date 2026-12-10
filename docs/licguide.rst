@@ -92,7 +92,7 @@ Only CI license is paid each year, all the other license is paid once.
 
 One month before CI license expiration, Pyarmor team will send renewal notification to registered email
 
-Please pay by purchase link in the email, it will be valid for one year after the payment date.
+Please pay by purchase link in the email, it will be valid for one year after original expired date.
 
 Update License
 --------------
