@@ -81,7 +81,7 @@ class Commander:
 
         parser.add_argument(
             '-r', '--recursive', action='store_true',
-            deprecated=True, help=argparse.SUPPRESS,
+            help=argparse.SUPPRESS,
         )
         parser.add_argument(
             '-a', '--auto-search', action='store_true',
