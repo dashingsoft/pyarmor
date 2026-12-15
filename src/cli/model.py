@@ -234,12 +234,11 @@ class ListOption(Option):
         self._props = kwargs
         self.sep = kwargs.get(
             'sep',
-            ' ' if isinstance(cls, (NameOption, EnumOption)) else
-            ', ' if isinstance(cls, PathOption) else
+            ' ' if cls in (NameOption, EnumOption) else
+            ', ' if cls is PathOption else
             None
         )
-
-        assert not isinstance(cls, ListOption)
+        assert cls is not ListOption
         self._item = cls(name, parent=parent, **kwargs)
         self._value = None
 
@@ -255,6 +254,10 @@ class ListOption(Option):
         for line in value.splitlines():
             items.extend(line.split(sep))
         return [x.strip().replace('%20%', ' ') for x in items]
+
+    def _join_items(self, rlist):
+        sep = '\n' if self.sep is None else self.sep
+        return sep.join([str(x) for x in rlist])
 
     def normalize(self, value):
         item = self._item
@@ -286,7 +289,9 @@ class ListOption(Option):
     def default_value(self, raw=False):
         value = self._props.get('value')
         if value is not None:
-            data = str(value)
+            data = (self._join_items(value)
+                    if isinstance(value, (tuple, list))
+                    else str(value))
             result = self.normalize(data)
             return data if raw else result
 
@@ -587,7 +592,8 @@ Advanced usage for vmc/ecc scripts
 """
 
 untouched_nodes_choices = (
-    'Return', 'TryStar', 'Try', 'With', 'Raise', 'Delete'
+    'Return', 'Try', 'TryStar', 'With', 'Break', 'Continue',
+    'Delete',
 )
 
 
@@ -822,6 +828,7 @@ SECTIONS = {
             name='untouched_nodes',
             cls='EnumOption',
             many=True,
+            value=('TryStar',),
             description=untouched_nodes_desc,
             choices=untouched_nodes_choices,
         ),
@@ -836,6 +843,7 @@ SECTIONS = {
             name='untouched_nodes',
             cls='EnumOption',
             many=True,
+            value=('TryStar',),
             description=untouched_nodes_desc,
             choices=untouched_nodes_choices,
         ),
