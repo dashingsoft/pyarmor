@@ -231,8 +231,7 @@ Supported platforms
      - * x86_64
        * aarch64
    * - windows
-     - :cspan:`1` x86_64, x86
-     - x86_64
+     - :cspan:`2` x86_64, x86
    * - darwin
      - :cspan:`2` x86_64, arm64
    * - alpine
