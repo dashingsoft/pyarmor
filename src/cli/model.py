@@ -289,8 +289,8 @@ class ListOption(Option):
     def default_value(self, raw=False):
         value = self._props.get('value')
         if value is not None:
-            assert isinstance(value, (tuple, list))
-            data = self._join_items(value)
+            assert isinstance(value, (tuple, list, str))
+            data = value if isinstance(value, str) else self._join_items(value)
             result = self.normalize(data)
             return data if raw else result
 
