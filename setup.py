@@ -114,7 +114,10 @@ setup(
 
     install_requires=[
         'pyarmor.cli.core~=8.2.1',
-        'pyarmor.mini~=4.0',
+        'pyarmor.mini~=4.0; '
+        'sys_platform == "win32" or sys_platform == "darwin" or '
+        '(sys_platform == "linux" and platform_machine == "x86_64") or '
+        '(sys_platform == "linux" and platform_machine == "aarch64")'
     ],
 
     entry_points={
