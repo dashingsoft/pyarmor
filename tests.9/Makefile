@@ -131,14 +131,14 @@ test-nogil:
 install:
 	${PIP} ${corepkg} ${testpkg} ${minipkg}
 
-test-%:
-	PYVER=$(subst test-,,$@) make install run-test
-
 install-nogil:
 	${PIP_T} ${minipkg_t}
 
 test-nogil-%:
 	PYVER=$(subst test-nogil-,,$@) make install install-nogil run-test-nogil
+
+test-%:
+	PYVER=$(subst test-,,$@) make install run-test
 
 run-test:
 	${PYTHON} ${workpath}/accept_test.py
