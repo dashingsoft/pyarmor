@@ -873,7 +873,7 @@ class WebRegister(Register):
                 licdata = f.read('license.lic')
                 capsule = f.read('.pyarmor_capsule.zip')
         else:
-            group, licdata, capsule = regfile
+            raise CliError('missing group license regfile')
 
         # Ignore token cache
         tokencache = os.path.join(os.path.dirname(devfile), 'tokens', machid)
@@ -913,7 +913,7 @@ class WebRegister(Register):
         with ZipFile(filename, 'w') as f:
             f.writestr('license.lic', licdata)
             f.writestr('.pyarmor_capsule.zip', capsule)
-            f.writestr('group.tokens', json_dumps(group).encode('utf-8'))
+            f.writestr('group.tokens', b'')
             f.writestr('dev.info', ('%s,%s' % (devid, machid)).encode('utf-8'))
             f.writestr('tokens/' + machid, data)
 
@@ -926,17 +926,12 @@ class WebRegister(Register):
         if regfile is None:
             path = self.ctx.reg_path
             try:
-                with open(os.path.join(path, 'group.tokens'), 'r') as f:
+                with open(os.path.join(path, 'group.info'), 'r') as f:
                     group = json_loads(f.read())
             except FileNotFoundError:
-                logger.error('no found "group.tokens" in "%s"', path)
-                raise CliError('this device may be not registerred '
-                               'by Pyarmor 9.3.1+')
+                raise CliError('no found "group.info" in "%s"', path)
             except Exception as e:
-                logger.error('failed to parse "group.tokens": %s', e)
-                raise CliError('this device registration file may not '
-                               'be requested by Pyarmor 9.3.1+. '
-                               'Please specify group regfile in the command.')
+                raise CliError('failed to parse "group.info": %s', e)
 
             regfile = [group]
             for name in ('license.lic', '.pyarmor_capsule.zip'):
