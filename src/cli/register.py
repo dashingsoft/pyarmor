@@ -329,7 +329,6 @@ class Register(object):
                 f.extract(item, path=path)
             namelist = f.namelist()
             if 'group.tokens' in namelist:
-                f.extract('group.tokens', path=path)
                 self._register_offline_license(f, namelist)
             elif 'ci.token' in namelist:
                 name = 'ci.token'
