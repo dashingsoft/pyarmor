@@ -112,7 +112,7 @@ Terms of Use
 
 3. One product one license
 
-   One product means one kind of product, not one copy of product. For example, Micorsoft Excel is one product, even it's installed on countless devices
+   One product means one kind of product, not one copy of product. For example, Microsoft Excel is one product, even it's installed on countless devices
 
    Each license has an unique number, the format is ``pyarmor-vax-xxxxxx``, which x stands for a digital.
 
@@ -122,7 +122,7 @@ Terms of Use
 
 5. Fair use
 
-   If you have purchased Pyarmor License for one product, but you have another product, and the total revenue of the other project is less than 100 x Pyarmor License fee, you could rent this license in your aother product
+   If you have purchased Pyarmor License for one product, but you have another product, and the total revenue of the other project is less than 100 x Pyarmor License fee, you could rent this license in your another product
 
    Pyarmor CI License has rate limit in CI/CD pipeline:
 
@@ -161,7 +161,7 @@ Pyarmor provides comprehensive learning systems, including but not limited to th
 - Full examples to show each option usage and common cases by command ``pyarmor man``
 - Learn Pyarmor concepts by figure and animations in EKE Learning Platform (coming soon)
 
-Rome was not bulit in a day. Pyarmor Team keeps improving documentation and learning systems according to users feedback to make it easy and effects
+Rome was not built in a day. Pyarmor Team keeps improving documentation and learning systems according to users feedback to make it easy and effects
 
 Report bugs and request new features in Pyarmor project home, Email to pyarmor@163.com is only for security and private issues, there may no reply for common technical issues.
 
@@ -321,7 +321,7 @@ How many licenses are required
 
       - The functions of X and Y are almost independent
 
-      For example, Microsoft Word (X), Micorsoft Excel (Y) are 2 products, even they're belong to Micorsoft Office Suite
+      For example, Microsoft Word (X), Microsoft Excel (Y) are 2 products, even they're belong to Microsoft Office Suite
 
 3. Regard to shared backend system
 
@@ -342,7 +342,7 @@ How many licenses are required
 
    - Purchase many licenses
    - Register each product with different license once
-   - Use one of registeration file to generate the obfuscated scripts for all the products
+   - Use one of registration file to generate the obfuscated scripts for all the products
 
 .. _how-to-upgrade-license:
 
