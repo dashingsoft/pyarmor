@@ -226,12 +226,6 @@ It also supports to request device regfile by machine id directly. For example::
 
 License server will generate device registration file `pyarmor-device-regfile-xxxx.2.zip` with next device id 2.
 
-If current device has been registerred with Group License, this short form also works::
-
-    pyarmor reg -m pyarmor-group-device.1
-
-Then next device id `pyarmor-device-regfile-xxxx.3.zip` is generated
-
 If need update device regfile, specify device id by `-g`. For example::
 
     pyarmor reg -m pyarmor-group-device.1 -g 1

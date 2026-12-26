@@ -287,7 +287,7 @@ Steps:
 
       pyarmor reg pyarmor-device-regfile-8000.1.zip
 
-The :term:`device regfile` will be expired after one year, it need (:ref:`update-dev-regfile)
+The :term:`device regfile` will be expired after one year, it need (:ref:`update-dev-regfile`)
 
 If upgrade Pyarmor to incompatible version, it also need update :term:`device regfile`
 
@@ -301,7 +301,7 @@ Prerequisites
 - Group license
 - Device has been assigned to one device No. (:ref:`register-workflow-3`)
 
-If build device could connect to internet, run this command to update::
+If build device could connect to internet, run this command to update:
 
 .. code-block:: bash
 
@@ -310,7 +310,7 @@ If build device could connect to internet, run this command to update::
 
 The important thing is using right device No. with ``-g``
 
-If build device is offline, copy :file:`pyarmor-group-device.1` to other device
+If build device is offline, copy :file:`pyarmor-group-device.1` to other online device
 
 Then run this command to update:
 
