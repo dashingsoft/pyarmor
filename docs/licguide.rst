@@ -306,7 +306,7 @@ If build device could connect to internet, run this command to update:
 .. code-block:: bash
 
     pyarmor reg -g 1
-    pyarmor reg -m 1 -g 1
+    pyarmor reg -m 1 -g 1 pyarmor-regfile-8000.zip
 
 The important thing is using right device No. with ``-g``
 

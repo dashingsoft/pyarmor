@@ -1097,7 +1097,7 @@ The ``FILENAME`` must be one of these forms:
 
   If need update device regfile, specify device id by `-g`. For example::
 
-      pyarmor reg -m pyarmor-group-device.1 -g 1
+      pyarmor reg -m pyarmor-group-device.1 -g 1 pyarmor-regfile-xxxx.zip
 
   It will not allocate new device id, but genenate one new device regfile `pyarmor-device-regfile-xxxx.1.zip`
 
