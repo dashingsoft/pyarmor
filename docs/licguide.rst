@@ -103,7 +103,7 @@ Only upgrade Pyarmor to these versions, it need update :term:`Regfile`
 - 9.0
 - 9.2
 
-If it could not be updated, please purchse new license.
+If it could not be updated, please purchase new license.
 
 .. seealso:: :ref:`update-regfile`
 
