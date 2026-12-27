@@ -339,7 +339,7 @@ Definitions
        Big script obfuscation, mix string features etc.
 
    Adv. Locked Features : License
-       Irreversible Obfuscation, anythine related to BCC, ECC, RFT features
+       Irreversible Obfuscation, anything related to BCC, ECC, RFT features
 
    Stable Device : License
        Devices with physical hard drives, also includes virtual machines, cloud servers, and other devices with fixed hard disk image files
