@@ -94,7 +94,7 @@ Comparison of obfuscated scripts
    * - Extension [#]_
      - :cspan:`1` _pytransform.so
      - :cspan:`1` pyarmor.cli.core
-     - :cspan:`1` pyarmor.mini
+     - :cspan:`2` pyarmor.mini
      - Not [#]_
    * - Python
      - :cspan:`1` 2.7, 3.0~3.10
